@@ -18,7 +18,9 @@ def extract_fragments(corpus_dir, cap=5000, min_tokens=8, max_tokens=30):
     """
     kw = re.compile(r"\b(album|band|song|single|music|record|released|recorded|"
                     r"singer|songwriter|studio|track|concert|tour|vocal|"
-                    r"guitar|drum|bass|lyrics|chart|label|cd|vinyl)\b")
+                    r"guitar|drum|bass|lyrics|chart|label|cd|vinyl|perform|"
+                    r"artist|hit|debut|melody|chorus|verse|rhythm|audience|"
+                    r"performance|fame|number one|producer|sessions?|gig)\b")
     seen, frags = set(), []
     for p in glob.glob(os.path.join(corpus_dir, "*.txt")):
         text = open(p, encoding="utf-8", errors="ignore").read()

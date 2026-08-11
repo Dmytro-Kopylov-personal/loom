@@ -1,9 +1,9 @@
-"""Tests for loom_metrics + assemble determinism (8 tests)."""
+"""Tests for loom_metrics + assemble determinism (9 tests)."""
 import json, os, random, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(__file__))
 from assemble import assemble, fill_slots, load_store
-from loom_metrics import coverage, shingles, uniqueness
+from loom_metrics import coverage, pairwise_similarity, shingles, uniqueness
 
 TINY_STORE = {
     "templates": ["{{band}} released {{album}}."],
@@ -92,3 +92,20 @@ def test_coverage_synthetic():
         c = coverage(p, os.path.join(d, "page-*.txt"))
         assert c["band"] == 1.0
         assert c["album"] == 1.0
+
+def test_pairwise_similarity_identical():
+    with tempfile.TemporaryDirectory() as d:
+        for i in range(4):
+            with open(os.path.join(d, f"page-0000{i}.txt"), "w") as fh:
+                fh.write("the same text over and over again, nothing else at all.")
+        s = pairwise_similarity(os.path.join(d, "page-*.txt"), pairs=10, sample=4)
+        assert s > 0.99
+
+def test_pairwise_similarity_distinct():
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "page-00000.txt"), "w") as fh:
+            fh.write("completely different first page content here.")
+        with open(os.path.join(d, "page-00001.txt"), "w") as fh:
+            fh.write("another page that shares no words with the first.")
+        s = pairwise_similarity(os.path.join(d, "page-*.txt"), pairs=10, sample=2)
+        assert s == 0.0

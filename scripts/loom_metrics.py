@@ -40,17 +40,37 @@ def coverage(store_path, files, sample=2000):
                     used[k].add(it)
     return {k: len(v) / max(1, len(pools[k])) for k, v in used.items()}
 
+def pairwise_similarity(files, pairs=2000, sample=200, seed=42):
+    """Mean 4-shingle Jaccard over random page pairs.
+
+    For slot-fill content the right uniqueness question is not 'do pieces
+    repeat' (they must — that's what a store is) but 'how much do whole
+    pages overlap'. Random pairs should be ~0.
+    """
+    paths = sorted(glob.glob(files))
+    rng = random.Random(seed)
+    sel = rng.sample(paths, min(sample, len(paths)))
+    ss = [shingles(open(p, encoding="utf-8", errors="ignore").read()) for p in sel]
+    total = 0.0
+    for _ in range(pairs):
+        a, b = rng.sample(range(len(ss)), 2)
+        inter = len(ss[a] & ss[b])
+        total += inter / max(1, len(ss[a] | ss[b]))
+    return total / pairs
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pages-dir", required=True)
     ap.add_argument("--store", default="store/store.json")
-    ap.add_argument("--mode", choices=["all", "uniqueness", "coverage"], default="all")
+    ap.add_argument("--mode", choices=["all", "uniqueness", "coverage", "similarity"], default="all")
     args = ap.parse_args()
     files = os.path.join(args.pages_dir, "page-*.txt")
     if args.mode in ("all", "uniqueness"):
         print("uniqueness:", uniqueness(files))
     if args.mode in ("all", "coverage"):
         print("coverage:", coverage(args.store, files))
+    if args.mode in ("all", "similarity"):
+        print("similarity:", pairwise_similarity(files))
 
 if __name__ == "__main__":
     main()
