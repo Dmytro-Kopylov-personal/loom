@@ -7,7 +7,7 @@ Loom bundles (build/query/serve) without a server process.
 import json, os, sys, time
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-GRAPH = os.path.join(ROOT, "store", "graph.json")
+GRAPH = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "store", "graph.json")
 DB = sys.argv[1] if len(sys.argv) > 1 else "/tmp/loom-graph-db"
 
 def main():

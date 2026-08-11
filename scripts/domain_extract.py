@@ -23,7 +23,7 @@ import argparse, json, os, random, re, sys, urllib.request
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8080/v1"
 DEFAULT_MODEL = "qwen"
-DOC_CHARS = 1600          # per-doc truncation for extraction prompts
+DOC_CHARS = 900           # per-doc truncation for extraction prompts
 SCHEMA_DOC_CHARS = 1200   # per-doc truncation for schema discovery
 
 # ---------------------------------------------------------------- LLM client
@@ -46,11 +46,35 @@ def chat(base_url, model, prompt, max_tokens=1500, timeout=240, attempts=3):
     raise last
 
 def parse_json_block(text):
-    """Lenient JSON extraction from LLM output (first {...} block)."""
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
+    """Robust JSON extraction: strip fences, find the first balanced {...}.
+
+    Greedy {.*} matching breaks on degenerate output (repeated tokens after
+    the real block) — this scans to the matching close brace.
+    """
+    text = re.sub(r"```(?:json)?", "", text)
+    start = text.find("{")
+    if start < 0:
         raise ValueError("no JSON object in LLM output")
-    return json.loads(m.group(0), strict=False)
+    depth, in_str, esc = 0, False, False
+    for i in range(start, len(text)):
+        c = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        else:
+            if c == '"':
+                in_str = True
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    return json.loads(text[start:i + 1], strict=False)
+    raise ValueError("unbalanced JSON in LLM output")
 
 # ---------------------------------------------------------------- schema pass
 
@@ -65,22 +89,45 @@ Rules:
 - 5-10 node types (entity kinds), lowercase, singular nouns (e.g. "band", "city")
 - 8-15 relation types with type signatures, lowercase verbs (e.g. "released",
   "formed_in"); from/to must reference your node types
-- base the schema ONLY on what the sample documents are about"""
+- base the schema ONLY on what the sample documents are about
+
+Example (for a cooking corpus, format ONLY):
+{"node_types": ["chef", "dish", "ingredient", "restaurant", "cuisine"],
+ "relation_types": [{"rel": "cooks", "from": "chef", "to": "dish"},
+                    {"rel": "uses", "from": "dish", "to": "ingredient"}]}"""
 
 def build_schema_prompt(docs):
     sample = "\n\n".join(d[:SCHEMA_DOC_CHARS] for d in docs[:3])
     return SCHEMA_PROMPT.replace("<<DOCS>>", sample)
 
-def discover_schema(base_url, model, docs):
-    data = parse_json_block(chat(base_url, model, build_schema_prompt(docs)))
-    node_types = [t.lower() for t in data.get("node_types", [])]
-    rels = []
-    for r in data.get("relation_types", []):
-        if isinstance(r, dict) and r.get("rel"):
-            rels.append({"rel": str(r["rel"]).lower(),
-                         "from": str(r.get("from", "unknown")).lower(),
-                         "to": str(r.get("to", "unknown")).lower()})
-    return {"node_types": node_types, "relation_types": rels}
+def discover_schema(base_url, model, docs, attempts=4):
+    """Schema discovery with sanity checks + retry.
+
+    Local models degenerate (token repetition) and wander off the schema;
+    reject junk responses and retry with a stricter directive.
+    """
+    prompt = build_schema_prompt(docs)
+    for i in range(attempts):
+        try:
+            out = chat(base_url, model, prompt, max_tokens=1200)
+            data = parse_json_block(out)
+            types = [str(t).lower() for t in data.get("node_types", [])]
+            types = list(dict.fromkeys(types))[:15]      # dedupe + cap
+            rels = []
+            for r in data.get("relation_types", []):
+                if isinstance(r, dict) and r.get("rel"):
+                    rels.append({"rel": str(r["rel"]).lower(),
+                                 "from": str(r.get("from", "unknown")).lower(),
+                                 "to": str(r.get("to", "unknown")).lower()})
+            if len(types) < 3:
+                raise ValueError(f"schema too thin ({len(types)} node types)")
+            return {"node_types": types, "relation_types": rels}
+        except Exception as e:
+            print(f"schema attempt {i+1} failed: {e}", file=sys.stderr)
+            prompt = (build_schema_prompt(docs) +
+                      "\nRespond with ONLY the JSON object. No markdown, "
+                      "no prose, no repeated words, no commentary.")
+    raise SystemExit("schema discovery failed after retries")
 
 # ---------------------------------------------------------------- extract pass
 
@@ -100,12 +147,35 @@ Rules:
 - 5-15 entities per document; entities must match schema node types
 - relations: from/to must be entity names appearing in your entities list
   (or verbatim names from the documents); rel must match the schema
-- if a document has nothing matching the schema, respond {"entities": [], "relations": []}"""
+- NEVER repeat a relation — each relation appears at most once
+- if a document has nothing matching the schema, respond {"entities": [], "relations": []}
+
+Example output format (for a cooking corpus, format ONLY):
+{"entities": [{"type": "chef", "name": "marco pierre"}, {"type": "dish", "name": "fish stew"}],
+ "relations": [{"from": "marco pierre", "rel": "cooks", "to": "fish stew"}]}"""
 
 def build_extract_prompt(schema, docs):
     schema_s = json.dumps(schema)
     docs_s = "\n\n".join(d[:DOC_CHARS] for d in docs)
     return EXTRACT_PROMPT.replace("<<SCHEMA>>", schema_s).replace("<<DOCS>>", docs_s)
+
+def filter_relations(rels, entities, schema):
+    """Enforce schema relation signatures; drop mismatches.
+
+    The schema declares (from_type, rel, to_type) signatures. Relations
+    whose BOTH endpoints resolve to entities with wrong types are dropped
+    (counted). Unknown endpoints are kept — they become stubs at merge.
+    """
+    sigs = {(r["rel"], r["from"], r["to"]) for r in schema.get("relation_types", [])}
+    type_of = {e["name"]: e["type"] for e in entities}
+    kept, dropped = [], 0
+    for r in rels:
+        ft, tt = type_of.get(r["from"]), type_of.get(r["to"])
+        if ft and tt and (r["rel"], ft, tt) not in sigs:
+            dropped += 1
+            continue
+        kept.append(r)
+    return kept, dropped
 
 def extract_batch(base_url, model, schema, docs):
     data = parse_json_block(chat(base_url, model, build_extract_prompt(schema, docs)))
@@ -116,6 +186,9 @@ def extract_batch(base_url, model, schema, docs):
              "rel": str(r.get("rel", "")).lower(),
              "to": normalize_name(r.get("to", ""))}
             for r in data.get("relations", []) if r.get("from") and r.get("to")]
+    rels, dropped = filter_relations(rels, ents, schema)
+    if dropped:
+        print(f"  dropped {dropped} relations (schema signature mismatch)", file=sys.stderr)
     return {"entities": ents, "relations": rels}
 
 # ---------------------------------------------------------------- merge + validate
@@ -196,6 +269,36 @@ def validate_graph(graph, schema):
             reports.append(f"relations not in schema: {sorted(unknown)}")
     return reports
 
+# ---------------------------------------------------------------- retry helper
+
+def _extract_with_retry(args, schema, docs, texts, group, depth=0):
+    """Extract a doc group with retries; split in half on repeated failure.
+
+    Local models truncate/ramble under load — a smaller batch usually
+    completes. Returns a batch dict, or None if the group ultimately fails.
+    """
+    if depth > 2:
+        return None
+    for attempt in range(3):
+        try:
+            return extract_batch(args.base_url, args.model, schema,
+                                 [texts[docs.index(d)] for d in group])
+        except Exception as e:
+            print(f"  retry {attempt + 1} for {len(group)} docs: {e}", file=sys.stderr)
+    if len(group) <= 1:
+        return None
+    mid = len(group) // 2
+    left = _extract_with_retry(args, schema, docs, texts, group[:mid], depth + 1)
+    right = _extract_with_retry(args, schema, docs, texts, group[mid:], depth + 1)
+    if left is None and right is None:
+        return None
+    merged = {"entities": [], "relations": []}
+    for part in (left, right):
+        if part:
+            merged["entities"] += part.get("entities", [])
+            merged["relations"] += part.get("relations", [])
+    return merged
+
 # ---------------------------------------------------------------- offline replay
 
 def run_offline(responses_path):
@@ -221,6 +324,8 @@ def main():
     ap.add_argument("--sample-docs", type=int, default=5, help="docs for schema discovery")
     ap.add_argument("--batch", type=int, default=4, help="docs per extraction call")
     ap.add_argument("--limit", type=int, default=0, help="max docs to process (0 = all)")
+    ap.add_argument("--filter", default="",
+                    help="comma keywords: keep only docs containing any keyword (e.g. album,band,song)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--resume", default="", help="work.jsonl: append responses; skip processed docs")
     ap.add_argument("--offline", default="", help="replay recorded responses (.jsonl) instead of calling the LLM")
@@ -236,6 +341,11 @@ def main():
         return
 
     docs = sorted(os.path.join(args.corpus, f) for f in os.listdir(args.corpus) if f.endswith(".txt"))
+    if args.filter:
+        kws = [k for k in args.filter.split(",") if k]
+        docs = [d for d in docs
+                if any(k in open(d, encoding="utf-8", errors="ignore").read().lower() for k in kws)]
+        print(f"filter kept {len(docs)} docs")
     if args.limit:
         docs = docs[: args.limit]
     rng = random.Random(args.seed)
@@ -272,15 +382,15 @@ def main():
         if gkey in seen:
             print(f"skip batch {i // args.batch} (resumed)", flush=True)
             continue
-        try:
-            res = extract_batch(args.base_url, args.model, schema, [texts[j] for j in range(i, i + args.batch)])
-            batches.append(res)
-            if args.resume:
-                wf.write(json.dumps({"_docs": list(gkey), **res}) + "\n")
-                wf.flush()
-            print(f"batch {i // args.batch}: +{len(res['entities'])} entities, +{len(res['relations'])} relations", flush=True)
-        except Exception as e:
-            print(f"batch {i // args.batch} failed: {e}", file=sys.stderr)
+        res = _extract_with_retry(args, schema, docs, texts, group)
+        if res is None:
+            print(f"batch {i // args.batch}: FAILED after retries — skipped", file=sys.stderr)
+            continue
+        batches.append(res)
+        if args.resume:
+            wf.write(json.dumps({"_docs": list(gkey), **res}) + "\n")
+            wf.flush()
+        print(f"batch {i // args.batch}: +{len(res['entities'])} entities, +{len(res['relations'])} relations", flush=True)
 
     graph = merge_graph(batches)
     loom = graph_to_loom(graph, schema)

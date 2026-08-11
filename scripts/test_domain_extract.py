@@ -1,10 +1,11 @@
-"""Tests for domain_extract.py — pure functions only, no LLM needed (9 tests)."""
+"""Tests for domain_extract.py — pure functions only, no LLM needed (10 tests)."""
 import json, os, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(__file__))
 from domain_extract import (build_extract_prompt, build_schema_prompt,
-                            graph_to_loom, merge_graph, normalize_name,
-                            parse_json_block, run_offline, validate_graph)
+                            filter_relations, graph_to_loom, merge_graph,
+                            normalize_name, parse_json_block, run_offline,
+                            validate_graph)
 
 def test_normalize_name():
     assert normalize_name("  The   Beatles ") == "the beatles"
@@ -13,6 +14,14 @@ def test_normalize_name():
 def test_parse_json_block_lenient():
     text = 'Sure! Here is the JSON:\n{"a": 1}\nHope that helps.'
     assert parse_json_block(text) == {"a": 1}
+
+def test_parse_json_block_fenced():
+    text = '```json\n{"node_types": ["band"]}\n```'
+    assert parse_json_block(text) == {"node_types": ["band"]}
+
+def test_parse_json_block_trailing_garbage():
+    text = '{"a": {"b": 2}} potential potential potential potential'
+    assert parse_json_block(text) == {"a": {"b": 2}}
 
 def test_parse_json_block_missing():
     import pytest
@@ -81,3 +90,18 @@ def test_offline_replay():
         g = merge_graph(batches)
         assert len(g["entities"]) == 2
         assert len(g["edges"]) == 1
+
+def test_filter_relations_signature():
+    schema = {"node_types": ["artist", "album", "song"],
+              "relation_types": [{"rel": "released", "from": "artist", "to": "album"},
+                                 {"rel": "performed_by", "from": "song", "to": "artist"}]}
+    ents = [{"type": "artist", "name": "mariah carey"},
+            {"type": "album", "name": "daydream"},
+            {"type": "song", "name": "fantasy"}]
+    rels = [{"from": "mariah carey", "rel": "released", "to": "daydream"},   # ok
+            {"from": "mariah carey", "rel": "performed_by", "to": "daydream"},  # artist→album wrong for performed_by
+            {"from": "fantasy", "rel": "performed_by", "to": "mariah carey"},   # ok
+            {"from": "mariah carey", "rel": "released", "to": "mystery entity"}]  # unknown target -> kept (stub)
+    kept, dropped = filter_relations(rels, ents, schema)
+    assert dropped == 1
+    assert len(kept) == 3

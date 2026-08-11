@@ -99,6 +99,36 @@ and real relations from the bundle author's own corpus, not just
 hallucinated ones. The two paths complement: extraction for the skeleton,
 generation for the connective tissue.
 
+## Live test (2026-08-11, local Qwen 2.5-1.5B)
+
+Full chain tested end to end: corpus → extraction → graph.json → Kuzu →
+graph walk → polished pages.
+
+**What worked:**
+- **Schema discovery** with the few-shot prompt: Qwen proposed a proper
+  music schema (song/album/artist/venue...). Without the example it
+  degenerated (55× repeated tokens) or produced off-domain schemas —
+  the few-shot is mandatory for small models.
+- **Extraction** from 12 real corpus articles (fixed schema): 35 entities,
+  23 edges across 9 relation types. The schema **signature filter**
+  (from-type → rel → to-type enforcement) visibly cleaned the graph:
+  42→23 edges after junk dropped ("Mariah Carey performed_by a critic").
+- **Adaptive retry**: batches that truncate/ramble retry, then split in
+  half — the run completed despite repeated 1.5B flakiness.
+- **The whole chain**: Kuzu bulk load 0.54s, Cypher queries in ms, and the
+  generic graph walker rendered pages anchored on REAL extracted entities
+  ("Mariah Carey, released ...") with coherent neighbor-stitched bodies.
+
+**Honest findings (the 1.5B ceiling):**
+- Extraction quality is the bottleneck, not the mechanics. The model
+  mis-types entities (a game company became an "artist"), pulls album
+  names from quotes, and fixates on repeated relations mid-JSON.
+- The hallucinated graph (G0) produces cleaner LEADS than 1.5B extraction
+  — "invent" mode suits it better than "extract" mode.
+- Production path: stronger model (7B+/frontier) + larger doc sample +
+  fixed schema + the signature filter. The tool's flags (`--schema`,
+  `--filter`, `--resume`, adaptive retry) are the handles for that.
+
 ## Demo (2026-08-11, local Qwen 2.5-1.5B)
 
 Extraction from 12 music-corpus articles (5-doc schema sample, batches of
