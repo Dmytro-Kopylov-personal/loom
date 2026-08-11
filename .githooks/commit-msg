@@ -1,0 +1,9 @@
+#!/bin/sh
+# Reject AI co-author trailers (Co-authored-by: Copilot/Claude/etc.)
+# per author preference — all projects.
+if grep -qi '^co-authored-by:' "$1"; then
+  echo "ERROR: commit message contains an AI co-author trailer (co-authored-by:)." >&2
+  echo "Messages must look human-written." >&2
+  exit 1
+fi
+exit 0
