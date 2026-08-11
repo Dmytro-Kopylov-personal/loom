@@ -57,12 +57,13 @@ Same seed 2, same store:
 | coverage — entities | 100% | 100% |
 | coverage — fragments | 100% | 100% |
 | coverage — claims | 90% | 84% (template-draw sampling) |
-| PPL (GPT-2-small, 500×500) | 125.87 | PENDING |
+| PPL (GPT-2-small, 500×500) | 125.87 | **96.16** (−24%) |
 | throughput | ~12.3k pages/s | ~11k pages/s (polish adds ~10%) |
 
 Uniqueness and coverage are unchanged (the spice transforms text, it doesn't
 reuse pieces). PPL is the real test — GPT-2 expects proper case and
-punctuation, so polished pages should score better.
+punctuation, so polished pages should score better: **96.16 vs 125.87
+(−24%)** — and below Snake Pit's n-gram best of 106.3.
 
 ## Tests
 
