@@ -1,0 +1,15 @@
+{{band}} released {{album}} in {{year}}, produced by {{producer}}.
+{{band}} formed in {{year}} in {{city}} and became one of the most successful {{genre}} bands of their time.
+{{album}} was recorded at {{studio}} with {{producer}} and released to positive reviews.
+According to {{critic}}, {{album}} by {{band}} remains an important work of {{genre}}.
+{{claim}}
+In {{year}}, {{band}} began a world tour that visited {{city}} and {{city}}.
+{{band}}'s {{genre}} sound was shaped by {{influence}} and {{influence}}.
+The band's follow-up, {{album}}, sold well in {{country}} and {{country}}.
+{{venue}} hosted {{band}} during the {{album}} tour in {{year}}.
+{{album}} blended {{genre}} with {{genre}}, a combination critics called unusual.
+{{band}} drew influence from {{influence}} while writing {{album}}.
+By {{year}}, {{band}} had become a household name in {{genre}} circles.
+{{critic}} wrote that {{album}} "redefined" the {{genre}} genre.
+{{band}} collaborated with {{producer}} on {{album}}, their most ambitious record.
+the recording sessions for {{album}} took place at {{studio}} over several months.

@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Metrics: uniqueness (exact + 4-shingle), coverage. PPL via ppl_eval.py."""
+import argparse, glob, json, os, random
+
+def shingles(text, k=4):
+    toks = text.split()
+    return set(tuple(toks[i:i+k]) for i in range(len(toks) - k + 1))
+
+def uniqueness(files, sample=None):
+    exact = set(); dup_exact = 0
+    sh = {}; dup_sh = 0
+    paths = sorted(glob.glob(files))
+    if sample:
+        paths = random.Random(0).sample(paths, min(sample, len(paths)))
+    total_sh = 0
+    for p in paths:
+        t = open(p, encoding="utf-8", errors="ignore").read().strip()
+        if t in exact:
+            dup_exact += 1
+        exact.add(t)
+        ss = shingles(t)
+        total_sh += len(ss)
+        for s in ss:
+            if s in sh:
+                dup_sh += 1
+            sh[s] = sh.get(s, 0) + 1
+    return {"pages": len(paths), "dup_exact": dup_exact / max(1, len(paths)),
+            "dup_shingle4": dup_sh / max(1, total_sh)}
+
+def coverage(store_path, files, sample=2000):
+    store = json.load(open(store_path))
+    pools = store["pools"]
+    used = {k: set() for k in pools}
+    paths = sorted(glob.glob(files))[:sample]
+    for p in paths:
+        t = open(p, encoding="utf-8", errors="ignore").read()
+        for k, items in pools.items():
+            for it in items:
+                if it and it in t:
+                    used[k].add(it)
+    return {k: len(v) / max(1, len(pools[k])) for k, v in used.items()}
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pages-dir", required=True)
+    ap.add_argument("--store", default="store/store.json")
+    ap.add_argument("--mode", choices=["all", "uniqueness", "coverage"], default="all")
+    args = ap.parse_args()
+    files = os.path.join(args.pages_dir, "page-*.txt")
+    if args.mode in ("all", "uniqueness"):
+        print("uniqueness:", uniqueness(files))
+    if args.mode in ("all", "coverage"):
+        print("coverage:", coverage(args.store, files))
+
+if __name__ == "__main__":
+    main()

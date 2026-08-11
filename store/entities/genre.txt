@@ -1,0 +1,30 @@
+rock
+pop
+blues
+jazz
+folk
+country
+soul
+funk
+reggae
+punk
+metal
+grunge
+indie
+electronic
+dance
+hip hop
+rhythm and blues
+gospel
+classical
+opera
+ambient
+techno
+house
+psychedelic rock
+progressive rock
+hard rock
+soft rock
+garage rock
+surf rock
+new wave

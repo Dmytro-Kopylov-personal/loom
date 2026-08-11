@@ -1,0 +1,30 @@
+london
+new york
+los angeles
+liverpool
+manchester
+memphis
+nashville
+detroit
+chicago
+seattle
+san francisco
+dublin
+paris
+berlin
+hamburg
+amsterdam
+stockholm
+oslo
+toronto
+sydney
+melbourne
+tokyo
+austin
+new orleans
+philadelphia
+boston
+miami
+atlanta
+cleveland
+birmingham

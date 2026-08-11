@@ -1,0 +1,30 @@
+england
+the united states
+scotland
+wales
+ireland
+canada
+australia
+japan
+france
+germany
+italy
+spain
+sweden
+norway
+denmark
+the netherlands
+belgium
+switzerland
+austria
+brazil
+argentina
+mexico
+jamaica
+nigeria
+south africa
+india
+new zealand
+finland
+iceland
+poland
