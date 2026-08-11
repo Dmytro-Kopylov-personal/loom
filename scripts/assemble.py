@@ -17,7 +17,7 @@ import argparse, json, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.join(HERE, "..", "store", "store.json")
 SLOT = re.compile(r"\{\{(\w+)\}\}")
-PROPER = {"band", "city", "country"}   # title-cased at fill time
+PROPER = {"band", "city", "country", "character", "place"}   # title-cased at fill time
 
 sys.path.insert(0, HERE)
 from spice import polish_page, title_case
@@ -64,7 +64,15 @@ def assemble(store, rng, budget=200, raw=False):
         used.add(pick)
         frag = frags[pick]
         if rng.random() < 0.25 and n > 40:
-            frag = rng.choice(store["connectors"]) + " " + frag
+            conn = rng.choice(store["connectors"])
+            if not raw:
+                # a fragment following a connector continues the sentence —
+                # lowercase its first word unless it's a known proper noun
+                first = frag.split()[0]
+                casing = set(pools.get("casing", []))
+                if first.lower() not in casing:
+                    frag = first[0].lower() + first[1:] + " " + " ".join(frag.split()[1:])
+            frag = conn + " " + frag
         units.append(frag)
         n += len(frag.split())
     if raw:

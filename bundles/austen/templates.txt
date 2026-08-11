@@ -1,0 +1,10 @@
+{{character}} walked through {{place}}, thinking about what had happened.
+It was in {{place}} that {{character}} first heard the news.
+{{character}} had not been to {{place}} in many years.
+The story of {{character}} begins in {{place}}, long ago.
+By the time {{character}} reached {{place}}, the day was nearly over.
+{{character}} never spoke of {{place}} again.
+In {{place}}, {{character}} found what they had been looking for.
+{{character}} remembered {{place}} as it had once been.
+{{character}}'s journey ended in {{place}}.
+Everyone in {{place}} knew {{character}} by sight.
