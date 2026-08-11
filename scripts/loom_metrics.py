@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Metrics: uniqueness (exact + 4-shingle), coverage. PPL via ppl_eval.py."""
-import argparse, glob, json, os, random
+import argparse, glob, json, os, random, re
 
 def shingles(text, k=4):
     toks = text.split()
@@ -27,16 +27,24 @@ def uniqueness(files, sample=None):
     return {"pages": len(paths), "dup_exact": dup_exact / max(1, len(paths)),
             "dup_shingle4": dup_sh / max(1, total_sh)}
 
+def _norm(s):
+    """Normalize for coverage matching: lowercase, punctuation-insensitive.
+
+    The polish spice changes ' ,' -> ',' and adds capitals/terminators;
+    naive substring matching would miss fragments that were transformed.
+    """
+    return re.sub(r"\s+", " ", re.sub(r"[.,;:!?\"']", " ", s.lower()))
+
 def coverage(store_path, files, sample=2000):
     store = json.load(open(store_path))
     pools = store["pools"]
     used = {k: set() for k in pools}
     paths = sorted(glob.glob(files))[:sample]
     for p in paths:
-        t = open(p, encoding="utf-8", errors="ignore").read()
+        t = _norm(open(p, encoding="utf-8", errors="ignore").read())
         for k, items in pools.items():
             for it in items:
-                if it and it in t:
+                if it and _norm(it) in t:
                     used[k].add(it)
     return {k: len(v) / max(1, len(pools[k])) for k, v in used.items()}
 

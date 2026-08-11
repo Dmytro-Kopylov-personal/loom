@@ -5,8 +5,8 @@ According to {{critic}}, {{album}} by {{band}} remains an important work of {{ge
 {{claim}}
 In {{year}}, {{band}} began a world tour that visited {{city}} and {{city}}.
 {{band}}'s {{genre}} sound was shaped by {{influence}} and {{influence}}.
-The band's follow-up, {{album}}, sold well in {{country}} and {{country}}.
-{{venue}} hosted {{band}} during the {{album}} tour in {{year}}.
+the band's follow-up, {{album}}, sold well in {{country}} and {{country}}.
+{{venue}} hosted {{band}} during {{album}} tour in {{year}}.
 {{album}} blended {{genre}} with {{genre}}, a combination critics called unusual.
 {{band}} drew influence from {{influence}} while writing {{album}}.
 By {{year}}, {{band}} had become a household name in {{genre}} circles.

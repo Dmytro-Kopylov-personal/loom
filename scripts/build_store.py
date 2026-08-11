@@ -25,7 +25,9 @@ def extract_fragments(corpus_dir, cap=5000, min_tokens=8, max_tokens=30):
     for p in glob.glob(os.path.join(corpus_dir, "*.txt")):
         text = open(p, encoding="utf-8", errors="ignore").read()
         for s in re.split(r"[.!?]\s+", text):
-            s = " ".join(s.split()).lower()
+            # drop wikitext number artifacts (@,@ = comma, @.@ = decimal point)
+            s = " ".join(s.replace("@,@", " ").replace("@.@", " ").split()).lower()
+            s = s.rstrip(".,;:!?\"'")   # clean terminator; spice re-adds at assembly
             n = len(s.split())
             if min_tokens <= n <= max_tokens and kw.search(s) and s not in seen:
                 seen.add(s)
