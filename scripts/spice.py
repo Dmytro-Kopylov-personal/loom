@@ -28,6 +28,13 @@ def polish_piece(unit):
         unit += "."
     return unit
 
-def polish_page(units):
-    """Join polished units into a page."""
-    return " ".join(p for p in (polish_piece(u) for u in units) if p)
+def polish_page(units, paras=3):
+    """Join polished units into a page, split into paragraphs."""
+    def polish_join(group):
+        return " ".join(p for p in (polish_piece(u) for u in group) if p)
+    n = len(units)
+    if paras > 1 and n >= paras * 3:
+        cut = n // paras
+        groups = [units[i * cut:(i + 1) * cut] for i in range(paras - 1)] + [units[(paras - 1) * cut:]]
+        return "\n\n".join(polish_join(g) for g in groups)
+    return polish_join(units)

@@ -28,9 +28,11 @@ Volume comes from the combinatorics of the store, not from token sampling.
 
 ## Status
 
-- **2026-08-11**: V1 spike planned (`docs/plans/2026-08-11-loom-v1.md`).
-  Build order: store → assembler → metrics → 10k-page run → decision
-  (V1 slot-fill viable, or V2 tiny-LM assembler required).
+- **2026-08-11**: V1 spike done — V1 viable (PPL 96, dup 0%, 12k pages/s).
+  Polish v2: embedding-guided stitching + paragraphs + fragment casing
+  (PPL 54.8 ≈ human baseline). Stage 2 designed: generic bundle pipeline
+  (`docs/bundle-pipeline.md`) — build / validate / test / assemble /
+  serve for user-built domain bundles.
 
 ## Why
 

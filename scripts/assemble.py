@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Slot-fill page assembly. seed → page. No LLM at runtime.
 
+v2 (2026-08-11):
+  - fragment stitching uses the build-time neighbor graph: an anchor
+    fragment is drawn, then only its embedding-neighbors are used —
+    pages stay topically tight
+  - fragments are never repeated within a page (sampled without
+    replacement; falls back to the global pool only when exhausted)
+  - output is split into 2-3 paragraphs
+
 Polish spice (scripts/spice.py) is applied by default: sentence capitals,
 terminators, spacing fixes. --raw disables it.
 """
@@ -26,19 +34,42 @@ def fill_slots(template, pools, rng, proper=True):
         return title_case(val) if proper and m.group(1) in PROPER else val
     return SLOT.sub(repl, template)
 
+def _pick_fragment(frags, neighbors, used, rng, anchor):
+    """Sample without replacement; prefer anchor's embedding-neighbors."""
+    if neighbors is not None:
+        nb = neighbors[anchor] if anchor is not None else []
+        cand = [i for i in nb if i not in used]
+        if not cand:
+            cand = [i for i in range(len(frags)) if i not in used]
+        if not cand:                      # pool exhausted
+            cand = [rng.randrange(len(frags))]
+        return rng.choice(cand)
+    cand = [i for i in range(len(frags)) if i not in used]
+    if not cand:
+        cand = [rng.randrange(len(frags))]
+    return rng.choice(cand)
+
 def assemble(store, rng, budget=200, raw=False):
-    parts = [fill_slots(rng.choice(store["templates"]), store["pools"], rng, proper=not raw)]
-    n = len(parts[0].split())
-    frags, conns = store["pools"]["fragment"], store["connectors"]
+    pools = store["pools"]
+    tpl = fill_slots(rng.choice(store["templates"]), pools, rng, proper=not raw)
+    units = [tpl]
+    n = len(tpl.split())
+    frags = pools["fragment"]
+    neighbors = store.get("fragment_neighbors")
+    used, anchor = set(), None
     while n < budget:
-        frag = rng.choice(frags)
+        pick = _pick_fragment(frags, neighbors, used, rng, anchor)
+        if anchor is None:
+            anchor = pick
+        used.add(pick)
+        frag = frags[pick]
         if rng.random() < 0.25 and n > 40:
-            frag = rng.choice(conns) + " " + frag   # connector prefixes the next sentence
-        parts.append(frag)
+            frag = rng.choice(store["connectors"]) + " " + frag
+        units.append(frag)
         n += len(frag.split())
     if raw:
-        return " ".join(parts).strip()
-    return polish_page(parts)
+        return " ".join(units).strip()
+    return polish_page(units)
 
 def main():
     ap = argparse.ArgumentParser()

@@ -13,3 +13,18 @@ By {{year}}, {{band}} had become a household name in {{genre}} circles.
 {{critic}} wrote that {{album}} "redefined" the {{genre}} genre.
 {{band}} collaborated with {{producer}} on {{album}}, their most ambitious record.
 the recording sessions for {{album}} took place at {{studio}} over several months.
+{{claim}} the record was praised by {{critic}} for its {{genre}} sound.
+During the {{year}} sessions, {{band}} worked with {{producer}} on new material.
+{{album}} was described as a turning point for {{band}} and the {{genre}} scene.
+The band returned to {{venue}} in {{year}} for a series of shows supporting {{album}}.
+Critics compared {{album}} to the work of {{influence}}.
+{{band}} cited {{influence}} as a key influence on the recording of {{album}}.
+The tour behind {{album}} visited {{city}} twice, with {{venue}} hosting the final night.
+{{producer}} helped shape the sound of {{album}}, which mixed {{genre}} and {{genre}}.
+Fans of {{band}} generally rank {{album}} among the group's strongest work.
+According to {{critic}}, the success of {{album}} changed how {{genre}} records were promoted.
+{{album}} became {{band}}'s first release to reach the top of the charts in {{country}}.
+The group's sound drew on {{influence}}, which was unusual for the {{genre}} scene of {{year}}.
+{{venue}} was chosen for the launch of {{album}}, an event covered by {{critic}}.
+After {{year}}, {{band}} took a break from touring and returned to {{studio}}.
+{{album}} remains a favorite among collectors of {{genre}} records.

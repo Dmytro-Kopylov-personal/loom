@@ -31,6 +31,54 @@ Applied at assembly time (default on; `--raw` disables):
 Connector phrases ("in an interview,") are merged with the following
 fragment into one unit so capitalization stays correct mid-sentence.
 
+## v2 (2026-08-11) — coherence + structure + casing
+
+The v1 spice fixed punctuation and capitals; the remaining believability
+killers were topical seams (random sentence salad), proper nouns inside
+fragments staying lowercase, and the one-giant-paragraph layout.
+
+**v2 changes:**
+
+1. **Embedding-guided stitching.** `build_store` now embeds all fragments
+   (all-MiniLM) and stores a top-24 neighbor graph. Assembly draws an
+   anchor fragment, then stitches ONLY from its neighbors (no repeats
+   within a page). Pages become topically tight mini-articles instead of
+   random sentence mixes. (The Centroid Magnet lesson, applied for
+   coherence instead of retrieval.)
+2. **Paragraph breaks.** Pages split into 2-3 paragraphs (~65 tokens each)
+   at assembly.
+3. **Fragment casing dictionary.** Known proper nouns inside fragments are
+   title-cased at build time (city/country tokens + unambiguous band
+   tokens + curated extras, minus an ambiguity blacklist — "the who" /
+   "the four tops" leaked "Who"/"Four" into every page before the fix).
+4. **More templates** (15 → 30).
+
+**v2 metrics (10k pages, seed 0):**
+
+| Metric | v1 (polished) | v2 |
+|---|---:|---:|
+| dup (exact) | 0.0% | 0.0% |
+| pairwise Jaccard | 0.0049 | 0.0075 (clusters repeat more, still < 1%) |
+| coverage — entities | 100% | 100% |
+| coverage — fragments | 100% | 99.3% |
+| PPL (GPT-2-small, 500×500) | 96.16 | **54.81** (≈ human baseline 54.6 — see caveat) |
+| throughput | ~11k pages/s | ~8k pages/s (neighbor lookups) |
+
+**v2 warts (honest):**
+
+- The neighbor graph is only as good as MiniLM on this corpus: the
+  "guyue bridge" fragment (Chinese stone bridge, matched on the word
+  "song") can still land next to music fragments.
+- Fragment casing is dictionary-based; names outside the dict stay
+  lowercase ("tennant", "vig").
+- Pages are topically tight in the BODY but the template lead is drawn
+  independently — a guitar-hero body can follow a Radiohead lead.
+- **PPL caveat**: 54.81 ≈ the human baseline (54.6) partly because the
+  fragments are VERBATIM wiki sentences — in-distribution for GPT-2, and
+  wikitext-103 text may have leaked into GPT-2's training data. Treat the
+  number as a lower bound on stitching quality; a held-out judge or a
+  non-wiki corpus would be the stricter test.
+
 ## Before / after
 
 Same seed 2, same store:

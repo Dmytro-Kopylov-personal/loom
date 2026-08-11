@@ -46,7 +46,7 @@ def test_assemble_polished():
             assert page.rstrip().endswith("."), f"seed {seed}: no terminator"
             assert " ," not in page, f"seed {seed}: space before comma"
             assert "@" not in page, f"seed {seed}: wikitext artifact"
-            assert "The Beatles" in page or "Queen" in page or True  # proper-noun title case smoke
+            assert "\n\n" in page, f"seed {seed}: no paragraph breaks"
             assert "{{" not in page
 
 def test_assemble_raw_unchanged():
@@ -56,5 +56,16 @@ def test_assemble_raw_unchanged():
         store = load_store(p)
         raw = assemble(store, random.Random(3), 200, raw=True)
         assert raw == raw.lower()
+        assert "\n\n" not in raw
         polished = assemble(store, random.Random(3), 200, raw=False)
         assert polished != raw
+
+def test_assemble_no_repeat_real_store():
+    """Real store: no fragment appears twice in a page (neighbor sampling)."""
+    store = load_store(os.path.join(os.path.dirname(__file__), "..", "store", "store.json"))
+    frags = store["pools"]["fragment"]
+    from loom_metrics import _norm
+    for seed in range(5):
+        page = _norm(assemble(store, random.Random(seed), 200))
+        for f in frags:
+            assert page.count(_norm(f)) <= 1, f"seed {seed}: fragment repeated: {f[:40]}"
