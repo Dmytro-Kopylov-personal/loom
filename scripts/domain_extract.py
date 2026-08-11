@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Generic domain-graph extraction from a corpus via any OpenAI-compatible LLM.
+
+Two-pass design:
+  pass 1 (schema): the LLM proposes node types + relation signatures from a
+    sample of documents — NOTHING is hardcoded, so any domain works
+  pass 2 (extract): documents are batched; the LLM extracts entities +
+    relations per the discovered schema (or a fixed --schema file)
+
+Merge (dedupe by normalized name+type), validate, and emit:
+  graph.json          — Loom graph format (nodes/edges)
+  graph-schema.json   — node types + relation signatures (bundle manifest input)
+
+Works with any OpenAI-compatible endpoint: local llama-server / LM Studio /
+remote API. --offline replays recorded responses (tests, reproducibility).
+
+Usage:
+  python scripts/domain_extract.py --corpus /path/to/corpus --out graph.json
+  python scripts/domain_extract.py --corpus DIR --schema my-schema.json --out g.json
+  python scripts/domain_extract.py --offline responses.jsonl --out g.json
+"""
+import argparse, json, os, random, re, sys, urllib.request
+
+DEFAULT_BASE_URL = "http://127.0.0.1:8080/v1"
+DEFAULT_MODEL = "qwen"
+DOC_CHARS = 1600          # per-doc truncation for extraction prompts
+SCHEMA_DOC_CHARS = 1200   # per-doc truncation for schema discovery
+
+# ---------------------------------------------------------------- LLM client
+
+def chat(base_url, model, prompt, max_tokens=1500, timeout=240, attempts=3):
+    """LLM chat with retry — local models are flaky on JSON output."""
+    last = None
+    for i in range(attempts):
+        try:
+            body = json.dumps({"model": model,
+                               "messages": [{"role": "user", "content": prompt}],
+                               "temperature": 0.2, "max_tokens": max_tokens}).encode()
+            req = urllib.request.Request(base_url + "/chat/completions", body,
+                                         {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)["choices"][0]["message"]["content"]
+        except Exception as e:
+            last = e
+            print(f"chat attempt {i+1} failed: {e}", file=sys.stderr)
+    raise last
+
+def parse_json_block(text):
+    """Lenient JSON extraction from LLM output (first {...} block)."""
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise ValueError("no JSON object in LLM output")
+    return json.loads(m.group(0), strict=False)
+
+# ---------------------------------------------------------------- schema pass
+
+SCHEMA_PROMPT = """You are analyzing a domain corpus to build a knowledge graph schema.
+Sample documents from the corpus:
+<<DOCS>>
+
+Propose a schema. Respond with ONLY JSON, no prose:
+{"node_types": ["..."], "relation_types": [{"rel": "...", "from": "...", "to": "..."}]}
+
+Rules:
+- 5-10 node types (entity kinds), lowercase, singular nouns (e.g. "band", "city")
+- 8-15 relation types with type signatures, lowercase verbs (e.g. "released",
+  "formed_in"); from/to must reference your node types
+- base the schema ONLY on what the sample documents are about"""
+
+def build_schema_prompt(docs):
+    sample = "\n\n".join(d[:SCHEMA_DOC_CHARS] for d in docs[:3])
+    return SCHEMA_PROMPT.replace("<<DOCS>>", sample)
+
+def discover_schema(base_url, model, docs):
+    data = parse_json_block(chat(base_url, model, build_schema_prompt(docs)))
+    node_types = [t.lower() for t in data.get("node_types", [])]
+    rels = []
+    for r in data.get("relation_types", []):
+        if isinstance(r, dict) and r.get("rel"):
+            rels.append({"rel": str(r["rel"]).lower(),
+                         "from": str(r.get("from", "unknown")).lower(),
+                         "to": str(r.get("to", "unknown")).lower()})
+    return {"node_types": node_types, "relation_types": rels}
+
+# ---------------------------------------------------------------- extract pass
+
+EXTRACT_PROMPT = """Extract a knowledge graph from the documents using the schema.
+Schema:
+<<SCHEMA>>
+
+Documents:
+<<DOCS>>
+
+Respond with ONLY JSON, no prose:
+{"entities": [{"type": "...", "name": "..."}],
+ "relations": [{"from": "...", "rel": "...", "to": "..."}]}
+
+Rules:
+- entity names: lowercase, as mentioned in the documents (no extra words)
+- 5-15 entities per document; entities must match schema node types
+- relations: from/to must be entity names appearing in your entities list
+  (or verbatim names from the documents); rel must match the schema
+- if a document has nothing matching the schema, respond {"entities": [], "relations": []}"""
+
+def build_extract_prompt(schema, docs):
+    schema_s = json.dumps(schema)
+    docs_s = "\n\n".join(d[:DOC_CHARS] for d in docs)
+    return EXTRACT_PROMPT.replace("<<SCHEMA>>", schema_s).replace("<<DOCS>>", docs_s)
+
+def extract_batch(base_url, model, schema, docs):
+    data = parse_json_block(chat(base_url, model, build_extract_prompt(schema, docs)))
+    ents = [{"type": str(e.get("type", "unknown")).lower(),
+             "name": normalize_name(e.get("name", ""))}
+            for e in data.get("entities", []) if e.get("name")]
+    rels = [{"from": normalize_name(r.get("from", "")),
+             "rel": str(r.get("rel", "")).lower(),
+             "to": normalize_name(r.get("to", ""))}
+            for r in data.get("relations", []) if r.get("from") and r.get("to")]
+    return {"entities": ents, "relations": rels}
+
+# ---------------------------------------------------------------- merge + validate
+
+def normalize_name(s):
+    """Entity-name normalization: lowercase, single spaces."""
+    return re.sub(r"\s+", " ", s.strip().lower())
+
+def merge_graph(batches):
+    """Merge extraction batches: dedupe entities by (type, name); relations
+    reference entities by name (type-qualified); stub entities are created
+    for relation endpoints missing from the entity list."""
+    entities, ekeys = [], {}
+    relations = []
+    for b in batches:
+        for e in b.get("entities", []):
+            name = normalize_name(e.get("name", ""))
+            if not name:
+                continue
+            etype = str(e.get("type", "unknown")).lower()
+            key = (etype, name)
+            if key not in ekeys:
+                ekeys[key] = len(entities)
+                entities.append({"type": etype, "name": name})
+        for r in b.get("relations", []):
+            frm, to = normalize_name(r.get("from", "")), normalize_name(r.get("to", ""))
+            if not frm or not to:
+                continue
+            rk = (frm, str(r.get("rel", "")).lower(), to)
+            if rk not in relations:
+                relations.append(rk)
+    # stub entities for dangling relation endpoints
+    names_by_type = {}
+    for e in entities:
+        names_by_type.setdefault(e["name"], set()).add(e["type"])
+    stubs = []
+    for frm, rel, to in relations:
+        for name in (frm, to):
+            if name not in names_by_type:
+                names_by_type[name] = set()
+                stubs.append({"type": "unknown", "name": name})
+    entities += stubs
+    ekeys = {(e["type"], e["name"]): i for i, e in enumerate(entities)}
+    edges = [{"from": frm, "rel": rel, "to": to} for frm, rel, to in relations]
+    return {"entities": entities, "edges": edges, "stubs": len(stubs)}
+
+def graph_to_loom(graph, schema=None):
+    """Convert merged graph to the Loom graph.json format (nodes/edges)."""
+    nodes = [{"id": f"n{i}", "type": e["type"], "name": e["name"]}
+             for i, e in enumerate(graph["entities"])]
+    by_name_type = {}
+    for n in nodes:
+        by_name_type.setdefault(n["name"], {})[n["type"]] = n["id"]
+    def resolve(name, want_type):
+        ids = by_name_type.get(name, {})
+        return ids.get(want_type) or next(iter(ids.values()), None)
+    edges = []
+    for e in graph["edges"]:
+        fid = resolve(e["from"], None)
+        tid = resolve(e["to"], None)
+        if fid and tid:
+            edges.append({"from": fid, "rel": e["rel"], "to": tid})
+    return {"nodes": nodes, "edges": edges}
+
+def validate_graph(graph, schema):
+    """Report-only validation: type coverage, relation signature mismatches."""
+    types = {n["type"] for n in graph["nodes"]}
+    reports = []
+    if schema:
+        missing = set(schema["node_types"]) - types
+        if missing:
+            reports.append(f"schema node types absent from graph: {sorted(missing)}")
+    rels = {e["rel"] for e in graph["edges"]}
+    if schema:
+        known = {r["rel"] for r in schema["relation_types"]}
+        unknown = rels - known
+        if unknown:
+            reports.append(f"relations not in schema: {sorted(unknown)}")
+    return reports
+
+# ---------------------------------------------------------------- offline replay
+
+def run_offline(responses_path):
+    batches = []
+    for line in open(responses_path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        batches.append(parse_json_block(line))
+    return batches
+
+# ---------------------------------------------------------------- main
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--corpus", default="", help="corpus dir of .txt files")
+    ap.add_argument("--out", default="graph.json", help="output graph.json")
+    ap.add_argument("--schema-out", default="graph-schema.json", help="discovered schema output")
+    ap.add_argument("--schema", default="auto", help="auto | path to fixed schema JSON")
+    ap.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--sample-docs", type=int, default=5, help="docs for schema discovery")
+    ap.add_argument("--batch", type=int, default=4, help="docs per extraction call")
+    ap.add_argument("--limit", type=int, default=0, help="max docs to process (0 = all)")
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--resume", default="", help="work.jsonl: append responses; skip processed docs")
+    ap.add_argument("--offline", default="", help="replay recorded responses (.jsonl) instead of calling the LLM")
+    ap.add_argument("--dry-run", action="store_true", help="print the plan and exit")
+    args = ap.parse_args()
+
+    if args.offline:
+        batches = run_offline(args.offline)
+        graph = merge_graph(batches)
+        loom = graph_to_loom(graph)
+        json.dump(loom, open(args.out, "w"), indent=1)
+        print(f"offline replay: {len(graph['entities'])} entities, {len(loom['edges'])} edges -> {args.out}")
+        return
+
+    docs = sorted(os.path.join(args.corpus, f) for f in os.listdir(args.corpus) if f.endswith(".txt"))
+    if args.limit:
+        docs = docs[: args.limit]
+    rng = random.Random(args.seed)
+    rng.shuffle(docs)
+    print(f"corpus: {len(docs)} docs")
+
+    if args.schema == "auto":
+        sample = docs[: args.sample_docs]
+        print(f"schema discovery on {len(sample)} docs ...", flush=True)
+        schema = discover_schema(args.base_url, args.model,
+                                 [open(d, encoding="utf-8", errors="ignore").read() for d in sample])
+        print("schema:", json.dumps(schema))
+        if args.schema_out:
+            json.dump(schema, open(args.schema_out, "w"), indent=1)
+    else:
+        schema = json.load(open(args.schema))
+        print("schema (fixed):", json.dumps(schema))
+
+    if args.dry_run:
+        print("dry-run: extraction would call", len(docs) // args.batch + 1, "batches")
+        return
+
+    texts = [open(d, encoding="utf-8", errors="ignore").read() for d in docs]
+    batches, seen = [], set()
+    if args.resume and os.path.exists(args.resume):
+        for line in open(args.resume, encoding="utf-8"):
+            line = line.strip()
+            if line:
+                seen.add(json.loads(line).get("_docs", []))
+    wf = open(args.resume or "/dev/null", "a", encoding="utf-8")
+    for i in range(0, len(docs), args.batch):
+        group = docs[i:i + args.batch]
+        gkey = tuple(group)
+        if gkey in seen:
+            print(f"skip batch {i // args.batch} (resumed)", flush=True)
+            continue
+        try:
+            res = extract_batch(args.base_url, args.model, schema, [texts[j] for j in range(i, i + args.batch)])
+            batches.append(res)
+            if args.resume:
+                wf.write(json.dumps({"_docs": list(gkey), **res}) + "\n")
+                wf.flush()
+            print(f"batch {i // args.batch}: +{len(res['entities'])} entities, +{len(res['relations'])} relations", flush=True)
+        except Exception as e:
+            print(f"batch {i // args.batch} failed: {e}", file=sys.stderr)
+
+    graph = merge_graph(batches)
+    loom = graph_to_loom(graph, schema)
+    json.dump(loom, open(args.out, "w"), indent=1)
+    print("\nmerged:", len(graph["entities"]), "entities,", len(loom["edges"]), "edges,", graph["stubs"], "stubs")
+    for rep in validate_graph(loom, schema):
+        print("note:", rep)
+    from collections import Counter
+    print("node types:", dict(Counter(n["type"] for n in loom["nodes"])))
+    print("edge rels:", dict(Counter(e["rel"] for e in loom["edges"])))
+    print("wrote:", os.path.abspath(args.out))
+
+if __name__ == "__main__":
+    main()
