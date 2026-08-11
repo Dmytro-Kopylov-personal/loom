@@ -1,0 +1,1267 @@
+{
+ "nodes": [
+  {
+   "id": "ba1",
+   "type": "band",
+   "name": "The Silver Strings"
+  },
+  {
+   "id": "ci2",
+   "type": "city",
+   "name": "Los Angeles"
+  },
+  {
+   "id": "ge3",
+   "type": "genre",
+   "name": "Jazz"
+  },
+  {
+   "id": "al4",
+   "type": "album",
+   "name": "In the Keys",
+   "year": 1977
+  },
+  {
+   "id": "pr5",
+   "type": "producer",
+   "name": "George Martin"
+  },
+  {
+   "id": "al6",
+   "type": "album",
+   "name": "Harmony's Reach",
+   "year": 1983
+  },
+  {
+   "id": "pr7",
+   "type": "producer",
+   "name": "Peter Gabriel"
+  },
+  {
+   "id": "ge8",
+   "type": "genre",
+   "name": "R&B"
+  },
+  {
+   "id": "ge9",
+   "type": "genre",
+   "name": "Funk"
+  },
+  {
+   "id": "ve10",
+   "type": "venue",
+   "name": "The Jazz Club of Hollywood"
+  },
+  {
+   "id": "ba11",
+   "type": "band",
+   "name": "The Chordal Collective"
+  },
+  {
+   "id": "ci12",
+   "type": "city",
+   "name": "San Francisco"
+  },
+  {
+   "id": "ge13",
+   "type": "genre",
+   "name": "New Wave"
+  },
+  {
+   "id": "al14",
+   "type": "album",
+   "name": "Aural Odyssey",
+   "year": 1991
+  },
+  {
+   "id": "pr15",
+   "type": "producer",
+   "name": "Brian Eno"
+  },
+  {
+   "id": "al16",
+   "type": "album",
+   "name": "Melodic Nexus",
+   "year": 1996
+  },
+  {
+   "id": "pr17",
+   "type": "producer",
+   "name": "Nuno Bettencourt"
+  },
+  {
+   "id": "ge18",
+   "type": "genre",
+   "name": "Electronic"
+  },
+  {
+   "id": "ge19",
+   "type": "genre",
+   "name": "Post-Pop"
+  },
+  {
+   "id": "ve20",
+   "type": "venue",
+   "name": "The Loft of San Francisco"
+  },
+  {
+   "id": "ba21",
+   "type": "band",
+   "name": "The Harmonic Choir"
+  },
+  {
+   "id": "ci22",
+   "type": "city",
+   "name": "New York"
+  },
+  {
+   "id": "ge23",
+   "type": "genre",
+   "name": "Soul"
+  },
+  {
+   "id": "al24",
+   "type": "album",
+   "name": "The Chord of Harmony",
+   "year": 1978
+  },
+  {
+   "id": "pr25",
+   "type": "producer",
+   "name": "Miles Davis"
+  },
+  {
+   "id": "al26",
+   "type": "album",
+   "name": "The Melodic Soul",
+   "year": 1985
+  },
+  {
+   "id": "pr27",
+   "type": "producer",
+   "name": "Herbie Hancock"
+  },
+  {
+   "id": "ge28",
+   "type": "genre",
+   "name": "Jazz"
+  },
+  {
+   "id": "ge29",
+   "type": "genre",
+   "name": "Blues"
+  },
+  {
+   "id": "ve30",
+   "type": "venue",
+   "name": "The Jazz Club of New York"
+  },
+  {
+   "id": "ba31",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci32",
+   "type": "city",
+   "name": "Chicago"
+  },
+  {
+   "id": "ge33",
+   "type": "genre",
+   "name": "Rap"
+  },
+  {
+   "id": "al34",
+   "type": "album",
+   "name": "Rhythmic Harmony",
+   "year": 1982
+  },
+  {
+   "id": "pr35",
+   "type": "producer",
+   "name": "The Notorious B.I.G."
+  },
+  {
+   "id": "al36",
+   "type": "album",
+   "name": "Melodic Harmony",
+   "year": 1988
+  },
+  {
+   "id": "pr37",
+   "type": "producer",
+   "name": "KRS-One"
+  },
+  {
+   "id": "ge38",
+   "type": "genre",
+   "name": "Hip-Hop"
+  },
+  {
+   "id": "ge39",
+   "type": "genre",
+   "name": "Reggae"
+  },
+  {
+   "id": "ve40",
+   "type": "venue",
+   "name": "The Rap Arena of Chicago"
+  },
+  {
+   "id": "ba41",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci42",
+   "type": "city",
+   "name": "London"
+  },
+  {
+   "id": "ge43",
+   "type": "genre",
+   "name": "Rhythm and Blues"
+  },
+  {
+   "id": "al44",
+   "type": "album",
+   "name": "Rhythmic Harmony",
+   "year": 1973
+  },
+  {
+   "id": "pr45",
+   "type": "producer",
+   "name": "George Clinton"
+  },
+  {
+   "id": "al46",
+   "type": "album",
+   "name": "Melodic Harmony",
+   "year": 1980
+  },
+  {
+   "id": "pr47",
+   "type": "producer",
+   "name": "The Temptations"
+  },
+  {
+   "id": "ge48",
+   "type": "genre",
+   "name": "Soul"
+  },
+  {
+   "id": "ge49",
+   "type": "genre",
+   "name": "R&B"
+  },
+  {
+   "id": "ve50",
+   "type": "venue",
+   "name": "The Harmonic Harmony Bar"
+  },
+  {
+   "id": "ba51",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci52",
+   "type": "city",
+   "name": "New York"
+  },
+  {
+   "id": "ge53",
+   "type": "genre",
+   "name": "Jazz"
+  },
+  {
+   "id": "al54",
+   "type": "album",
+   "name": "In the Keys",
+   "year": 1977
+  },
+  {
+   "id": "pr55",
+   "type": "producer",
+   "name": "George Martin"
+  },
+  {
+   "id": "al56",
+   "type": "album",
+   "name": "Harmony's Reach",
+   "year": 1983
+  },
+  {
+   "id": "pr57",
+   "type": "producer",
+   "name": "Peter Gabriel"
+  },
+  {
+   "id": "ge58",
+   "type": "genre",
+   "name": "R&B"
+  },
+  {
+   "id": "ge59",
+   "type": "genre",
+   "name": "Funk"
+  },
+  {
+   "id": "ve60",
+   "type": "venue",
+   "name": "The Jazz Club of New York"
+  },
+  {
+   "id": "ba61",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci62",
+   "type": "city",
+   "name": "Los Angeles"
+  },
+  {
+   "id": "ge63",
+   "type": "genre",
+   "name": "R&B"
+  },
+  {
+   "id": "al64",
+   "type": "album",
+   "name": "In the Keys",
+   "year": 1977
+  },
+  {
+   "id": "pr65",
+   "type": "producer",
+   "name": "George Martin"
+  },
+  {
+   "id": "al66",
+   "type": "album",
+   "name": "Harmony's Reach",
+   "year": 1983
+  },
+  {
+   "id": "pr67",
+   "type": "producer",
+   "name": "Peter Gabriel"
+  },
+  {
+   "id": "ge68",
+   "type": "genre",
+   "name": "R&B"
+  },
+  {
+   "id": "ge69",
+   "type": "genre",
+   "name": "Funk"
+  },
+  {
+   "id": "ve70",
+   "type": "venue",
+   "name": "The Jazz Club of Los Angeles"
+  },
+  {
+   "id": "ba71",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci72",
+   "type": "city",
+   "name": "Chicago"
+  },
+  {
+   "id": "ge73",
+   "type": "genre",
+   "name": "Soul"
+  },
+  {
+   "id": "al74",
+   "type": "album",
+   "name": "The Chord of Harmony",
+   "year": 1978
+  },
+  {
+   "id": "pr75",
+   "type": "producer",
+   "name": "Miles Davis"
+  },
+  {
+   "id": "al76",
+   "type": "album",
+   "name": "Melodic Soul",
+   "year": 1985
+  },
+  {
+   "id": "pr77",
+   "type": "producer",
+   "name": "Herbie Hancock"
+  },
+  {
+   "id": "ge78",
+   "type": "genre",
+   "name": "Jazz"
+  },
+  {
+   "id": "ge79",
+   "type": "genre",
+   "name": "Blues"
+  },
+  {
+   "id": "ve80",
+   "type": "venue",
+   "name": "The Rap Arena of Chicago"
+  },
+  {
+   "id": "ba81",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci82",
+   "type": "city",
+   "name": "New York"
+  },
+  {
+   "id": "ge83",
+   "type": "genre",
+   "name": "Rhythm and Blues"
+  },
+  {
+   "id": "al84",
+   "type": "album",
+   "name": "Rhythmic Harmony",
+   "year": 1973
+  },
+  {
+   "id": "pr85",
+   "type": "producer",
+   "name": "George Clinton"
+  },
+  {
+   "id": "al86",
+   "type": "album",
+   "name": "Melodic Harmony",
+   "year": 1980
+  },
+  {
+   "id": "pr87",
+   "type": "producer",
+   "name": "The Temptations"
+  },
+  {
+   "id": "ge88",
+   "type": "genre",
+   "name": "Soul"
+  },
+  {
+   "id": "ge89",
+   "type": "genre",
+   "name": "R&B"
+  },
+  {
+   "id": "ve90",
+   "type": "venue",
+   "name": "The Harmonic Harmony Bar"
+  },
+  {
+   "id": "ba91",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci92",
+   "type": "city",
+   "name": "San Francisco"
+  },
+  {
+   "id": "ge93",
+   "type": "genre",
+   "name": "New Wave"
+  },
+  {
+   "id": "al94",
+   "type": "album",
+   "name": "Aural Odyssey",
+   "year": 1991
+  },
+  {
+   "id": "pr95",
+   "type": "producer",
+   "name": "Brian Eno"
+  },
+  {
+   "id": "al96",
+   "type": "album",
+   "name": "Melodic Nexus",
+   "year": 1996
+  },
+  {
+   "id": "pr97",
+   "type": "producer",
+   "name": "Nuno Bettencourt"
+  },
+  {
+   "id": "ge98",
+   "type": "genre",
+   "name": "Electronic"
+  },
+  {
+   "id": "ge99",
+   "type": "genre",
+   "name": "Post-Pop"
+  },
+  {
+   "id": "ve100",
+   "type": "venue",
+   "name": "The Loft of San Francisco"
+  },
+  {
+   "id": "ba101",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci102",
+   "type": "city",
+   "name": "Chicago"
+  },
+  {
+   "id": "ge103",
+   "type": "genre",
+   "name": "Rap"
+  },
+  {
+   "id": "al104",
+   "type": "album",
+   "name": "Rhythmic Harmony",
+   "year": 1982
+  },
+  {
+   "id": "pr105",
+   "type": "producer",
+   "name": "The Notorious B.I.G."
+  },
+  {
+   "id": "al106",
+   "type": "album",
+   "name": "Melodic Harmony",
+   "year": 1988
+  },
+  {
+   "id": "pr107",
+   "type": "producer",
+   "name": "KRS-One"
+  },
+  {
+   "id": "ge108",
+   "type": "genre",
+   "name": "Hip-Hop"
+  },
+  {
+   "id": "ge109",
+   "type": "genre",
+   "name": "Reggae"
+  },
+  {
+   "id": "ve110",
+   "type": "venue",
+   "name": "The Rap Arena of Chicago"
+  },
+  {
+   "id": "ba111",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci112",
+   "type": "city",
+   "name": "San Francisco"
+  },
+  {
+   "id": "ge113",
+   "type": "genre",
+   "name": "New Wave"
+  },
+  {
+   "id": "al114",
+   "type": "album",
+   "name": "Aural Odyssey",
+   "year": 1991
+  },
+  {
+   "id": "pr115",
+   "type": "producer",
+   "name": "Brian Eno"
+  },
+  {
+   "id": "al116",
+   "type": "album",
+   "name": "Melodic Nexus",
+   "year": 1996
+  },
+  {
+   "id": "pr117",
+   "type": "producer",
+   "name": "Nuno Bettencourt"
+  },
+  {
+   "id": "ge118",
+   "type": "genre",
+   "name": "Electronic"
+  },
+  {
+   "id": "ge119",
+   "type": "genre",
+   "name": "Post-Pop"
+  },
+  {
+   "id": "ve120",
+   "type": "venue",
+   "name": "The Loft of San Francisco"
+  },
+  {
+   "id": "ba121",
+   "type": "band",
+   "name": "The Harmonic Harmony"
+  },
+  {
+   "id": "ci122",
+   "type": "city",
+   "name": "New York"
+  },
+  {
+   "id": "ge123",
+   "type": "genre",
+   "name": "Jazz"
+  },
+  {
+   "id": "al124",
+   "type": "album",
+   "name": "In the Keys",
+   "year": 1977
+  },
+  {
+   "id": "pr125",
+   "type": "producer",
+   "name": "George Martin"
+  },
+  {
+   "id": "al126",
+   "type": "album",
+   "name": "Harmony's Reach",
+   "year": 1983
+  },
+  {
+   "id": "pr127",
+   "type": "producer",
+   "name": "Peter Gabriel"
+  },
+  {
+   "id": "ge128",
+   "type": "genre",
+   "name": "R&B"
+  },
+  {
+   "id": "ge129",
+   "type": "genre",
+   "name": "Funk"
+  },
+  {
+   "id": "ve130",
+   "type": "venue",
+   "name": "The Jazz Club of New York"
+  }
+ ],
+ "edges": [
+  {
+   "from": "ba1",
+   "rel": "formed_in",
+   "to": "ci2"
+  },
+  {
+   "from": "ba1",
+   "rel": "genre",
+   "to": "ge3"
+  },
+  {
+   "from": "ba1",
+   "rel": "released",
+   "to": "al4"
+  },
+  {
+   "from": "al4",
+   "rel": "produced_by",
+   "to": "pr5"
+  },
+  {
+   "from": "ba1",
+   "rel": "released",
+   "to": "al6"
+  },
+  {
+   "from": "al6",
+   "rel": "produced_by",
+   "to": "pr7"
+  },
+  {
+   "from": "ba1",
+   "rel": "influenced_by",
+   "to": "ge8"
+  },
+  {
+   "from": "ba1",
+   "rel": "influenced_by",
+   "to": "ge9"
+  },
+  {
+   "from": "ba1",
+   "rel": "played_at",
+   "to": "ve10"
+  },
+  {
+   "from": "ba11",
+   "rel": "formed_in",
+   "to": "ci12"
+  },
+  {
+   "from": "ba11",
+   "rel": "genre",
+   "to": "ge13"
+  },
+  {
+   "from": "ba11",
+   "rel": "released",
+   "to": "al14"
+  },
+  {
+   "from": "al14",
+   "rel": "produced_by",
+   "to": "pr15"
+  },
+  {
+   "from": "ba11",
+   "rel": "released",
+   "to": "al16"
+  },
+  {
+   "from": "al16",
+   "rel": "produced_by",
+   "to": "pr17"
+  },
+  {
+   "from": "ba11",
+   "rel": "influenced_by",
+   "to": "ge18"
+  },
+  {
+   "from": "ba11",
+   "rel": "influenced_by",
+   "to": "ge19"
+  },
+  {
+   "from": "ba11",
+   "rel": "played_at",
+   "to": "ve20"
+  },
+  {
+   "from": "ba21",
+   "rel": "formed_in",
+   "to": "ci22"
+  },
+  {
+   "from": "ba21",
+   "rel": "genre",
+   "to": "ge23"
+  },
+  {
+   "from": "ba21",
+   "rel": "released",
+   "to": "al24"
+  },
+  {
+   "from": "al24",
+   "rel": "produced_by",
+   "to": "pr25"
+  },
+  {
+   "from": "ba21",
+   "rel": "released",
+   "to": "al26"
+  },
+  {
+   "from": "al26",
+   "rel": "produced_by",
+   "to": "pr27"
+  },
+  {
+   "from": "ba21",
+   "rel": "influenced_by",
+   "to": "ge28"
+  },
+  {
+   "from": "ba21",
+   "rel": "influenced_by",
+   "to": "ge29"
+  },
+  {
+   "from": "ba21",
+   "rel": "played_at",
+   "to": "ve30"
+  },
+  {
+   "from": "ba31",
+   "rel": "formed_in",
+   "to": "ci32"
+  },
+  {
+   "from": "ba31",
+   "rel": "genre",
+   "to": "ge33"
+  },
+  {
+   "from": "ba31",
+   "rel": "released",
+   "to": "al34"
+  },
+  {
+   "from": "al34",
+   "rel": "produced_by",
+   "to": "pr35"
+  },
+  {
+   "from": "ba31",
+   "rel": "released",
+   "to": "al36"
+  },
+  {
+   "from": "al36",
+   "rel": "produced_by",
+   "to": "pr37"
+  },
+  {
+   "from": "ba31",
+   "rel": "influenced_by",
+   "to": "ge38"
+  },
+  {
+   "from": "ba31",
+   "rel": "influenced_by",
+   "to": "ge39"
+  },
+  {
+   "from": "ba31",
+   "rel": "played_at",
+   "to": "ve40"
+  },
+  {
+   "from": "ba41",
+   "rel": "formed_in",
+   "to": "ci42"
+  },
+  {
+   "from": "ba41",
+   "rel": "genre",
+   "to": "ge43"
+  },
+  {
+   "from": "ba41",
+   "rel": "released",
+   "to": "al44"
+  },
+  {
+   "from": "al44",
+   "rel": "produced_by",
+   "to": "pr45"
+  },
+  {
+   "from": "ba41",
+   "rel": "released",
+   "to": "al46"
+  },
+  {
+   "from": "al46",
+   "rel": "produced_by",
+   "to": "pr47"
+  },
+  {
+   "from": "ba41",
+   "rel": "influenced_by",
+   "to": "ge48"
+  },
+  {
+   "from": "ba41",
+   "rel": "influenced_by",
+   "to": "ge49"
+  },
+  {
+   "from": "ba41",
+   "rel": "played_at",
+   "to": "ve50"
+  },
+  {
+   "from": "ba51",
+   "rel": "formed_in",
+   "to": "ci52"
+  },
+  {
+   "from": "ba51",
+   "rel": "genre",
+   "to": "ge53"
+  },
+  {
+   "from": "ba51",
+   "rel": "released",
+   "to": "al54"
+  },
+  {
+   "from": "al54",
+   "rel": "produced_by",
+   "to": "pr55"
+  },
+  {
+   "from": "ba51",
+   "rel": "released",
+   "to": "al56"
+  },
+  {
+   "from": "al56",
+   "rel": "produced_by",
+   "to": "pr57"
+  },
+  {
+   "from": "ba51",
+   "rel": "influenced_by",
+   "to": "ge58"
+  },
+  {
+   "from": "ba51",
+   "rel": "influenced_by",
+   "to": "ge59"
+  },
+  {
+   "from": "ba51",
+   "rel": "played_at",
+   "to": "ve60"
+  },
+  {
+   "from": "ba61",
+   "rel": "formed_in",
+   "to": "ci62"
+  },
+  {
+   "from": "ba61",
+   "rel": "genre",
+   "to": "ge63"
+  },
+  {
+   "from": "ba61",
+   "rel": "released",
+   "to": "al64"
+  },
+  {
+   "from": "al64",
+   "rel": "produced_by",
+   "to": "pr65"
+  },
+  {
+   "from": "ba61",
+   "rel": "released",
+   "to": "al66"
+  },
+  {
+   "from": "al66",
+   "rel": "produced_by",
+   "to": "pr67"
+  },
+  {
+   "from": "ba61",
+   "rel": "influenced_by",
+   "to": "ge68"
+  },
+  {
+   "from": "ba61",
+   "rel": "influenced_by",
+   "to": "ge69"
+  },
+  {
+   "from": "ba61",
+   "rel": "played_at",
+   "to": "ve70"
+  },
+  {
+   "from": "ba71",
+   "rel": "formed_in",
+   "to": "ci72"
+  },
+  {
+   "from": "ba71",
+   "rel": "genre",
+   "to": "ge73"
+  },
+  {
+   "from": "ba71",
+   "rel": "released",
+   "to": "al74"
+  },
+  {
+   "from": "al74",
+   "rel": "produced_by",
+   "to": "pr75"
+  },
+  {
+   "from": "ba71",
+   "rel": "released",
+   "to": "al76"
+  },
+  {
+   "from": "al76",
+   "rel": "produced_by",
+   "to": "pr77"
+  },
+  {
+   "from": "ba71",
+   "rel": "influenced_by",
+   "to": "ge78"
+  },
+  {
+   "from": "ba71",
+   "rel": "influenced_by",
+   "to": "ge79"
+  },
+  {
+   "from": "ba71",
+   "rel": "played_at",
+   "to": "ve80"
+  },
+  {
+   "from": "ba81",
+   "rel": "formed_in",
+   "to": "ci82"
+  },
+  {
+   "from": "ba81",
+   "rel": "genre",
+   "to": "ge83"
+  },
+  {
+   "from": "ba81",
+   "rel": "released",
+   "to": "al84"
+  },
+  {
+   "from": "al84",
+   "rel": "produced_by",
+   "to": "pr85"
+  },
+  {
+   "from": "ba81",
+   "rel": "released",
+   "to": "al86"
+  },
+  {
+   "from": "al86",
+   "rel": "produced_by",
+   "to": "pr87"
+  },
+  {
+   "from": "ba81",
+   "rel": "influenced_by",
+   "to": "ge88"
+  },
+  {
+   "from": "ba81",
+   "rel": "influenced_by",
+   "to": "ge89"
+  },
+  {
+   "from": "ba81",
+   "rel": "played_at",
+   "to": "ve90"
+  },
+  {
+   "from": "ba91",
+   "rel": "formed_in",
+   "to": "ci92"
+  },
+  {
+   "from": "ba91",
+   "rel": "genre",
+   "to": "ge93"
+  },
+  {
+   "from": "ba91",
+   "rel": "released",
+   "to": "al94"
+  },
+  {
+   "from": "al94",
+   "rel": "produced_by",
+   "to": "pr95"
+  },
+  {
+   "from": "ba91",
+   "rel": "released",
+   "to": "al96"
+  },
+  {
+   "from": "al96",
+   "rel": "produced_by",
+   "to": "pr97"
+  },
+  {
+   "from": "ba91",
+   "rel": "influenced_by",
+   "to": "ge98"
+  },
+  {
+   "from": "ba91",
+   "rel": "influenced_by",
+   "to": "ge99"
+  },
+  {
+   "from": "ba91",
+   "rel": "played_at",
+   "to": "ve100"
+  },
+  {
+   "from": "ba101",
+   "rel": "formed_in",
+   "to": "ci102"
+  },
+  {
+   "from": "ba101",
+   "rel": "genre",
+   "to": "ge103"
+  },
+  {
+   "from": "ba101",
+   "rel": "released",
+   "to": "al104"
+  },
+  {
+   "from": "al104",
+   "rel": "produced_by",
+   "to": "pr105"
+  },
+  {
+   "from": "ba101",
+   "rel": "released",
+   "to": "al106"
+  },
+  {
+   "from": "al106",
+   "rel": "produced_by",
+   "to": "pr107"
+  },
+  {
+   "from": "ba101",
+   "rel": "influenced_by",
+   "to": "ge108"
+  },
+  {
+   "from": "ba101",
+   "rel": "influenced_by",
+   "to": "ge109"
+  },
+  {
+   "from": "ba101",
+   "rel": "played_at",
+   "to": "ve110"
+  },
+  {
+   "from": "ba111",
+   "rel": "formed_in",
+   "to": "ci112"
+  },
+  {
+   "from": "ba111",
+   "rel": "genre",
+   "to": "ge113"
+  },
+  {
+   "from": "ba111",
+   "rel": "released",
+   "to": "al114"
+  },
+  {
+   "from": "al114",
+   "rel": "produced_by",
+   "to": "pr115"
+  },
+  {
+   "from": "ba111",
+   "rel": "released",
+   "to": "al116"
+  },
+  {
+   "from": "al116",
+   "rel": "produced_by",
+   "to": "pr117"
+  },
+  {
+   "from": "ba111",
+   "rel": "influenced_by",
+   "to": "ge118"
+  },
+  {
+   "from": "ba111",
+   "rel": "influenced_by",
+   "to": "ge119"
+  },
+  {
+   "from": "ba111",
+   "rel": "played_at",
+   "to": "ve120"
+  },
+  {
+   "from": "ba121",
+   "rel": "formed_in",
+   "to": "ci122"
+  },
+  {
+   "from": "ba121",
+   "rel": "genre",
+   "to": "ge123"
+  },
+  {
+   "from": "ba121",
+   "rel": "released",
+   "to": "al124"
+  },
+  {
+   "from": "al124",
+   "rel": "produced_by",
+   "to": "pr125"
+  },
+  {
+   "from": "ba121",
+   "rel": "released",
+   "to": "al126"
+  },
+  {
+   "from": "al126",
+   "rel": "produced_by",
+   "to": "pr127"
+  },
+  {
+   "from": "ba121",
+   "rel": "influenced_by",
+   "to": "ge128"
+  },
+  {
+   "from": "ba121",
+   "rel": "influenced_by",
+   "to": "ge129"
+  },
+  {
+   "from": "ba121",
+   "rel": "played_at",
+   "to": "ve130"
+  }
+ ]
+}
