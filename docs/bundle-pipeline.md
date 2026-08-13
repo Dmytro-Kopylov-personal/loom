@@ -134,6 +134,12 @@ bundles/
 
 ## Milestones
 
+Status 2026-08-11: **M0 partially done** — the generic build already
+exists (`scripts/build_store.py --store-dir <bundle>`; pools auto-
+discovered, case/filter flags) and three bundles ship (music, austen,
+melville). Remaining M0: the `loom` CLI wrapper (build/validate/test/
+assemble subcommands) and `loom test` quality-gate command.
+
 | M | Scope | Exit criteria |
 |---|---|---|
 | **M0** | Refactor scripts into `loom` CLI: build / validate / test / assemble | `loom build` + `loom test` work on the music bundle from a clean checkout |
