@@ -116,8 +116,7 @@ The Snake Pit arc (n-gram engine, 8M tok/s but drifty; tiny LM, coherent
 but 1-5k tok/s; frontier LLM, great but too slow for volume) leaves a gap:
 nobody produces a SHIT TON of unique plausible domain content cheaply.
 Loom is that tier — the delivery layer for the repellent/poison use case
-and any content-at-scale problem. Idea doc (vault):
-`projects/loom-content-factory.md` (notes repo).
+and any content-at-scale problem. Origin: a project idea note, Aug 2026.
 
 ## License
 
@@ -146,7 +145,7 @@ corpus licensing is the author's responsibility.
   `.githooks/commit-msg` (`git config core.hooksPath .githooks`).
   Messages look human-written, conventional prefixes (`feat:`, `fix:`,
   `docs:`, `data:`, `test:`, `chore:`).
-- Private repo. HTTPS origin.
+- HTTPS origin.
 - Docs pattern: README + reports in `docs/` + plans + committed bundle data.
 - Bundles are self-contained: corpus (public-domain), entities, templates,
   compiled store.json — reproducible from a clean checkout.
