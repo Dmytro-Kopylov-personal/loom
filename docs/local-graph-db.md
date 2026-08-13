@@ -31,16 +31,15 @@ SQLite-of-graphs niche Loom occupies.
 
 ## Architecture
 
-```
-LLM extraction / generation
-        │  (incremental batches)
-        ▼
-   graph.db (Kuzu)          ← source of truth; schema = labels + rel types
-        │
-        ├──► Cypher queries  (inspection, bundle API, /graph endpoints)
-        ├──► adjacency snapshot export  (the fast in-memory walk — JSON or
-        │     binary, loaded once at process start; 8k pages/s unchanged)
-        └──► graph.json     (portable artifact, committed for reproducibility)
+```mermaid
+%%{init: {'theme': 'dark'}}%%
+flowchart TD
+    LLM[LLM extraction / generation] -->|incremental batches| DB[(graph.db — Kuzu)]
+    DB --> Q[Cypher queries<br/>inspection, bundle API, /graph]
+    DB --> S[adjacency snapshot export]
+    DB --> J[graph.json<br/>portable artifact]
+    S --> W[in-memory walk<br/>8k pages/s]
+    J --> W
 ```
 
 Key decision: **the DB is the build/query/serve layer; the runtime walk

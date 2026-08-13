@@ -8,16 +8,15 @@ corner: point it at ANY corpus, get a domain graph.*
 `scripts/domain_extract.py` — a two-pass LLM pipeline that turns a plain
 corpus of `.txt` files into a knowledge graph:
 
-```
-corpus/*.txt
-    │
-    ▼  pass 1 — schema discovery (LLM proposes node types + relation
-    │           signatures from a sample; NOTHING is hardcoded)
-    ▼  pass 2 — batched extraction (LLM extracts entities + relations
-    │           per the discovered schema, N docs per call)
-    ▼  merge — dedupe by normalized name+type; stub dangling endpoints
-    ▼  validate — report-only type/signature checks
-graph.json (+ graph-schema.json)
+```mermaid
+%%{init: {'theme': 'dark'}}%%
+flowchart TD
+    C[corpus/*.txt] --> P1[pass 1<br/>schema discovery]
+    P1 -.schema.-> P2[pass 2<br/>batched extraction]
+    C --> P2
+    P2 --> M[merge<br/>dedupe by name+type, stub endpoints]
+    M --> V[validate<br/>type/signature checks]
+    V --> G[graph.json + graph-schema.json]
 ```
 
 Works with **any OpenAI-compatible endpoint**: local llama-server, LM

@@ -9,20 +9,17 @@ thousands of atomic pieces (templates, entities, claims, passage fragments,
 styles); a specialized mixer assembles them into endlessly varying pages.
 Volume comes from the combinatorics of the store, not from token sampling.
 
-```
-                 store (components)
-                 ┌───────────────────────┐
-                 │ templates             │
-                 │ entities              │
-                 │ claims (factoids)     │
-                 │ passage fragments     │
-                 └──────────┬────────────┘
-                            │ per-seed draw
-                            ▼
-                 ┌───────────────────────┐
-                 │ mixer (slot-fill +    │──► pages
-                 │       polish spice)   │
-                 └───────────────────────┘
+```mermaid
+%%{init: {'theme': 'dark'}}%%
+flowchart LR
+    subgraph STORE[store — components]
+        T[templates]
+        E[entities]
+        C[claims — factoids]
+        F[passage fragments]
+    end
+    STORE -->|per-seed draw| M[mixer<br/>slot-fill + polish spice]
+    M --> P[pages]
 ```
 
 ## Status
@@ -42,12 +39,15 @@ A **bundle** is a self-contained domain pack: corpus + entities + templates
 spice (`scripts/spice.py`) turns the raw blob into readable prose
 (sentence capitals, punctuation, paragraphs, proper-noun casing).
 
-```
-bundle/ (corpus, entities/, templates.txt) ──► build_store ──► store.json
-                                                                 │
-                                        seed ──► assemble ──► pages
-                                                         ▲
-                                            polish spice (default on)
+```mermaid
+%%{init: {'theme': 'dark'}}%%
+flowchart LR
+    B[bundle<br/>corpus, entities, templates] --> S[build_store]
+    S --> J[store.json]
+    J --> A[assemble]
+    SEED[seed] --> A
+    A --> SP[polish spice]
+    SP --> P[pages]
 ```
 
 Three bundles shipped:
