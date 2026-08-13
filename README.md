@@ -119,6 +119,27 @@ Loom is that tier — the delivery layer for the repellent/poison use case
 and any content-at-scale problem. Idea doc (vault):
 `projects/loom-content-factory.md` (notes repo).
 
+## License
+
+MIT — see [LICENSE](LICENSE). Bundles ship public-domain corpora
+(Project Gutenberg); a bundle's manifest must declare its own corpus
+provenance and license.
+
+## Content disclaimer
+
+Loom assembles text from stored components. It does not write original
+prose, and it can be pointed at fictional or adversarial material (see the
+graph-layer docs). Generated pages are not factual, may reproduce
+fragment text verbatim, and should be reviewed before any public use.
+The bundled novel corpora are public domain; the music bundle is a
+deliberately fictional encyclopedia.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) — bundles are the best way to
+contribute; ground rules: no AI co-author trailers, deterministic builds,
+corpus licensing is the author's responsibility.
+
 ## Conventions
 
 - **No AI co-author trailers in commit messages** — enforced by
