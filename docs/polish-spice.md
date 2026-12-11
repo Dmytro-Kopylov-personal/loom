@@ -137,4 +137,15 @@ no `" ,"`, no `@` artifacts), raw-vs-polished difference. Suite: 15/15.
 - `scripts/build_store.py` — `@,@`/`@.@` cleanup, trailing-punctuation strip
 - `scripts/loom_metrics.py` — coverage matching normalized (punctuation-
   and case-insensitive), because the spice transforms text
-- `scripts/test_spice.py` — 5 tests
+- `scripts/test_spice.py` — 6 tests (full suite: 44 tests across `scripts/test_*.py`)
+
+## v3 follow-up (G3 alignment + quote/casing fixes)
+
+- **Lead-to-body seam closed (G3):** `assemble.py` now picks the anchor fragment
+  via an in-memory IDF inverted index over the lead's entities and salient terms
+  instead of drawing a random anchor, lifting music lead→body hit rate from
+  57.0% → 98.0% (see [`docs/cross-eval-report.md`](cross-eval-report.md)).
+- **Curly quotes & connectors:** `spice.py` now capitalizes inside opening quotes
+  (`“it` → `“It`) and avoids doubling terminators after closing quotes (`!”`).
+  Connector merging preserves `"I"`, honorifics, and punctuated proper nouns,
+  and per-bundle casing lives in `manifest.yaml`.

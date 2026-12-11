@@ -7,11 +7,12 @@ honest project — keep it that way.
 
 1. **A new bundle** — the most useful thing you can add. A bundle is a
    directory (see `bundles/austen/` as the reference) with:
+   - `manifest.yaml` — bundle identity, license, `case`, `proper_pools`, optional `filter` / `extra_casing`
    - `corpus/` — public-domain (or clearly licensed) `.txt` files
    - `entities/*.txt` — typed pools, lowercase, one per line
    - `templates.txt` — `{{slot}}` skeletons (slots map to entity files)
    - optional `claims.txt`, `connectors.txt`, `style.yaml`
-   - run `scripts/build_store.py <corpus> --store-dir <bundle> --case preserve`
+   - run `python3 scripts/build_store.py <corpus> --store-dir <bundle>`
      and commit the compiled `store.json` too
    - add a `REPORT.md` with the gate numbers (see the docs index)
 2. **Engine improvements** — new spices, better stitching, faster assembly,
@@ -34,9 +35,10 @@ honest project — keep it that way.
 ## Development
 
 ```bash
-./.venv/bin/python -m pytest scripts/ -q      # 29 tests, no LLM needed
-./.venv/bin/python scripts/assemble.py --store bundles/austen/store.json --pages 3 --seed 7
-./.venv/bin/python scripts/loom_metrics.py --pages-dir /tmp/pages --store store/store.json
+pip install -e ".[dev]"                       # or install optional [build], [eval], [graph]
+pytest scripts/ -q                            # 44 tests, no LLM needed
+python3 scripts/assemble.py --store bundles/austen/store.json --pages 3 --seed 7
+python3 scripts/loom_metrics.py --pages-dir /tmp/pages --store store/store.json
 ```
 
 ## Pull requests

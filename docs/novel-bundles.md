@@ -110,3 +110,19 @@ fragment neighbor graphs) are committed for immediate use.
 - Graph layer: a natural next step is LLM extraction of the novel's
   character graph (who knows whom, who visits where) and walking THAT —
   graph-driven Austen.
+
+## Follow-up update (hygiene + G3 alignment)
+
+A subsequent hardening pass resolved several of the warts above and rebuilt both stores:
+
+- **Abbreviation-aware splitting + Gutenberg cleanup (`scripts/build_store.py`):**
+  eliminated 516 truncated honorific fragments (`Mr`/`Mrs`/`Dr`/`St`) in Austen
+  and 38 in Melville, stripped Gutenberg front-matter / `[Illustration]` markers /
+  `_italics_`, and moved per-bundle settings into `manifest.yaml` (removing leaked
+  music casing). Rebuilt sizes: **Austen `3,477` fragments**, **Melville `4,709` fragments**.
+- **Connector & quote polish (`scripts/assemble.py`, `scripts/spice.py`):**
+  connectors now preserve `"I"`, honorifics (`Mr.`/`Mrs.`/`Dr.`), and punctuated
+  names (`Elizabeth,`), and curly quotes (`“`/`”`) capitalize and terminate cleanly.
+- **G3 lead-to-body alignment:** lead→body salient-token hit rate jumped from
+  **40.0% → 100.0%** in Austen and **34.7% → 100.0%** in Melville at 0% exact dup
+  (full numbers in [`docs/cross-eval-report.md`](cross-eval-report.md)).

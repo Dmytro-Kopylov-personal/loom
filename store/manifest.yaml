@@ -1,0 +1,17 @@
+name: music
+domain: music
+version: "1.0.0"
+license: MIT
+corpus_source: wikitext-103 (music-filtered subset)
+corpus_license: CC BY-SA 3.0
+author: loom-house
+case: lower
+strip_gutenberg: false
+filter: music
+proper_pools: [band, city, country]
+extra_casing: [bono, edge, eno, marley, dylan, cohen, mitchell, garfunkel, madonna, carey, mariah, cowell, townsend, yankovic, erlewine, beyonce, rihanna, kanye, adele, taylor, swift, drake, eminem, bowie, presley, lennon, mccartney, harrison, starr, jagger, richards, mercury, morrison, cobain, vedder, corgan, glasgow, dublin, liverpool, manchester, nashville, memphis, australia, canada, japan, germany, france, brazil, mexico]
+slots: [band, album, city, country, genre, producer, studio, critic, influence, venue, year]
+quality:
+  dup_max: 0.01
+  ppl_target: 150
+  coverage_min: 0.5

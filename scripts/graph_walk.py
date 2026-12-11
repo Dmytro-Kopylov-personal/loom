@@ -2,9 +2,8 @@
 """Generic graph walk — render pages from ANY domain graph (nodes/edges).
 
 Schema-flexible: finds the anchor type (artist/band if present, else the
-most connected type), follows typed edges, renders leads with a verb map
-(fallback: generic phrasing), and stitches the store's neighbor fragments
-as the body. This is the G1 "graph mode" walker, standalone for testing.
+highest edge-degree type), follows typed edges, renders natural English leads,
+and delegates body stitching to assemble.stitch_body (with G3 lead alignment).
 
 Usage:
   python scripts/graph_walk.py --graph store/graph.json --pages 3 --seed 5
@@ -16,20 +15,23 @@ ROOT = os.path.join(HERE, "..")
 STORE = os.path.join(ROOT, "store", "store.json")
 
 sys.path.insert(0, HERE)
-from assemble import load_store
-from spice import polish_page
+from assemble import load_store, stitch_body
 
 ANCHOR_TYPES = ("artist", "band", "musician", "person", "group")
-VERBS = {"released": "released", "contains": "included", "produced_by": "produced by",
+VERBS = {"released": "released", "contains": "included", "produced_by": "was produced by",
          "signed_to": "signed to", "genre": "played", "formed_in": "formed in",
-         "released_on": "released in", "composed_by": "composed by",
-         "performed_by": "performed by", "influenced_by": "influenced by",
+         "released_on": "was released in", "composed_by": "was composed by",
+         "performed_by": "was performed by", "influenced_by": "was influenced by",
          "recorded_at": "recorded at", "recorded": "recorded", "won": "won",
-         "starred_in": "starred in", "located_in": "located in",
-         "founded": "founded", "founded_in": "founded in"}
+         "starred_in": "starred in", "located_in": "is located in",
+         "founded": "founded", "founded_in": "was founded in",
+         "played_at": "performed at"}
+
 
 def load_graph(path):
-    return json.load(open(path))
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
 
 def build_adj(graph):
     fwd, rev = {}, {}
@@ -37,6 +39,7 @@ def build_adj(graph):
         fwd.setdefault(e["from"], []).append((e["rel"], e["to"]))
         rev.setdefault(e["to"], []).append((e["rel"], e["from"]))
     return fwd, rev
+
 
 def pick_anchor(graph):
     nodes = graph["nodes"]
@@ -46,60 +49,58 @@ def pick_anchor(graph):
     for t in ANCHOR_TYPES:
         if by_type.get(t):
             return t, by_type[t]
-    # most connected type
-    counts = {t: len(v) for t, v in by_type.items()}
-    t = max(counts, key=counts.get)
+    # Most connected type by total incident edge degree (not raw node count)
+    id_to_type = {n["id"]: n["type"] for n in nodes}
+    deg = {t: 0 for t in by_type}
+    for e in graph["edges"]:
+        ft = id_to_type.get(e["from"])
+        tt = id_to_type.get(e["to"])
+        if ft in deg:
+            deg[ft] += 1
+        if tt in deg:
+            deg[tt] += 1
+    t = max(deg, key=lambda k: (deg[k], len(by_type[k])))
     return t, by_type[t]
 
+
 def lead_sentence(anchor, adj, nodes, rng):
-    parts = [anchor["name"].title()]
+    name = anchor["name"].title()
     rels = adj.get(anchor["id"], [])
     if not rels:
-        return f"{anchor['name'].title()} was an important figure in the scene."
-    rng.shuffle(rels)
-    used = 0
-    for rel, to in rels:
-        if used >= 2:
-            break
+        return f"{name} was an important figure in the scene.", [anchor["name"]]
+    chosen = rng.sample(rels, k=min(2, len(rels)))
+    clauses = []
+    terms = [anchor["name"]]
+    for rel, to in chosen:
         target = nodes.get(to)
         if not target:
             continue
-        verb = VERBS.get(rel, f"was linked to")
-        parts.append(f"{verb} {target['name'].title()}")
-        used += 1
-    return ", ".join(parts) + "."
+        verb = VERBS.get(rel, "was linked to")
+        clauses.append(f"{verb} {target['name'].title()}")
+        terms.append(target["name"])
+    if not clauses:
+        return f"{name} was an important figure in the scene.", terms
+    if len(clauses) == 1:
+        return f"{name} {clauses[0]}.", terms
+    return f"{name} {clauses[0]} and {clauses[1]}.", terms
 
-def render(graph, store, rng, budget=200):
-    nodes = {n["id"]: n for n in graph["nodes"]}
-    fwd, _ = build_adj(graph)
-    atype, anchors = pick_anchor(graph)
-    connected = [a for a in anchors if fwd.get(a["id"])] or anchors
+
+def _index_graph(graph):
+    if "_walk_index" not in graph:
+        nodes = {n["id"]: n for n in graph["nodes"]}
+        fwd, _ = build_adj(graph)
+        atype, anchors = pick_anchor(graph)
+        connected = [a for a in anchors if fwd.get(a["id"])] or anchors
+        graph["_walk_index"] = (nodes, fwd, atype, connected)
+    return graph["_walk_index"]
+
+
+def render(graph, store, rng, budget=200, align_anchor=True):
+    nodes, fwd, _, connected = _index_graph(graph)
     anchor = rng.choice(connected)
-    lead = lead_sentence(anchor, fwd, nodes, rng)
-    frags = store["pools"]["fragment"]
-    neighbors = store.get("fragment_neighbors")
-    used, aidx = set(), None
-    units = [lead]
-    n = len(lead.split())
-    while n < budget:
-        if neighbors is not None:
-            if aidx is None:
-                aidx = rng.randrange(len(frags))
-            cand = [i for i in neighbors[aidx] if i not in used]
-            if not cand:
-                cand = [i for i in range(len(frags)) if i not in used]
-            if not cand:
-                cand = [rng.randrange(len(frags))]
-            pick = rng.choice(cand)
-        else:
-            pick = rng.randrange(len(frags))
-        used.add(pick)
-        frag = frags[pick]
-        if rng.random() < 0.25 and n > 40:
-            frag = rng.choice(store["connectors"]) + " " + frag
-        units.append(frag)
-        n += len(frag.split())
-    return polish_page(units)
+    lead, terms = lead_sentence(anchor, fwd, nodes, rng)
+    return stitch_body(store, rng, lead, budget=budget, align_anchor=align_anchor, extra_terms=terms)
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -111,10 +112,11 @@ def main():
     args = ap.parse_args()
     graph = load_graph(args.graph)
     store = load_store(args.store)
-    rng = random.Random(args.seed)
+    atype = _index_graph(graph)[2]
     for i in range(args.pages):
-        print(f"--- page {i} (seed {args.seed + i}, anchor type {pick_anchor(graph)[0]}) ---")
-        print(render(graph, store, rng, args.budget))
+        print(f"--- page {i} (seed {args.seed + i}, anchor type {atype}) ---")
+        print(render(graph, store, random.Random(args.seed + i), args.budget))
+
 
 if __name__ == "__main__":
     main()

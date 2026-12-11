@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loom-factory"
+version = "0.2.0"
+description = "Component-store content factory: deterministic assembly from precomputed pools and neighbor graphs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+build = [
+    "numpy>=1.26",
+    "sentence-transformers>=3.0",
+]
+eval = [
+    "torch>=2.2",
+    "transformers>=4.40",
+]
+graph = [
+    "kuzu>=0.7",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["scripts"]
+python_files = ["test_*.py"]

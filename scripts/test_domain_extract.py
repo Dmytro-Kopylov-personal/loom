@@ -3,9 +3,9 @@ import json, os, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(__file__))
 from domain_extract import (build_extract_prompt, build_schema_prompt,
-                            filter_relations, graph_to_loom, merge_graph,
-                            normalize_name, parse_json_block, run_offline,
-                            validate_graph)
+                            filter_relations, graph_to_loom, load_resume_state,
+                            merge_graph, normalize_name, parse_json_block,
+                            run_offline, validate_graph)
 
 def test_normalize_name():
     assert normalize_name("  The   Beatles ") == "the beatles"
@@ -105,3 +105,34 @@ def test_filter_relations_signature():
     kept, dropped = filter_relations(rels, ents, schema)
     assert dropped == 1
     assert len(kept) == 3
+
+def test_graph_to_loom_disambiguates_same_name_using_schema():
+    schema = {"node_types": ["band", "album"],
+              "relation_types": [{"rel": "released", "from": "band", "to": "album"}]}
+    g = {"entities": [{"type": "album", "name": "blur"},
+                      {"type": "band", "name": "blur"}],
+         "edges": [{"from": "blur", "rel": "released", "to": "blur"}],
+         "stubs": 0}
+    loom = graph_to_loom(g, schema=schema)
+    by_id = {n["id"]: n["type"] for n in loom["nodes"]}
+    e = loom["edges"][0]
+    assert by_id[e["from"]] == "band"
+    assert by_id[e["to"]] == "album"
+
+def test_load_resume_state_preserves_batches_and_tuple_keys():
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "work.jsonl")
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "_docs": ["a.txt", "b.txt"],
+                "entities": [{"type": "band", "name": "blur"}],
+                "relations": [],
+            }) + "\n")
+        batches, seen = load_resume_state(p)
+        assert ("a.txt", "b.txt") in seen
+        assert len(batches) == 1
+        assert batches[0]["entities"][0]["name"] == "blur"
+
+def test_build_schema_prompt_uses_all_sampled_docs():
+    prompt = build_schema_prompt(["doc1", "doc2", "doc3", "doc4", "doc5"])
+    assert "doc5" in prompt

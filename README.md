@@ -28,6 +28,12 @@ flowchart LR
   ~10k pages/s). Generic bundle pipeline live: music + **Austen** +
   **Melville** bundles through the same engine. Graph layer spiked
   (LLM-built domain graphs, generic extraction tool, Kuzu graph DB).
+- **Tightened (G3 + hygiene + cross-eval)**: Lead-to-body anchor alignment
+  (G3) lifts lead-body hit rate from 35–57% → 98–100% with 0% dup;
+  abbreviation-aware splitting + Gutenberg cleanup eliminated 554 truncated
+  novel fragments; `manifest.yaml` + `pyproject.toml` + per-page deterministic
+  seeding live; cross-engine RAG benchmark against Snake Pit completed
+  (see [`docs/cross-eval-report.md`](docs/cross-eval-report.md)).
   Next: `loom` CLI (M0), `loom serve` (M1) — see `docs/bundle-pipeline.md`.
 
 ## What it does
@@ -54,9 +60,9 @@ Three bundles shipped:
 
 | Bundle | Domain | Fragments | Notes |
 |---|---|---|---|
-| `store/` (music) | fake music encyclopedia | 1,663 | the original; factoid claims, PPL 54.8 |
-| `bundles/austen` | Pride and Prejudice | 3,209 | verbatim Austen prose, case preserved |
-| `bundles/melville` | Moby-Dick | 4,259 | verbatim Melville, case preserved |
+| `store/` (music) | fake music encyclopedia | 1,663 | the original; factoid claims, PPL 54.8, `manifest.yaml` |
+| `bundles/austen` | Pride and Prejudice | 3,477 | cleaned verbatim Austen prose, case preserved, `manifest.yaml` |
+| `bundles/melville` | Moby-Dick | 4,709 | cleaned verbatim Melville prose, case preserved, `manifest.yaml` |
 
 Plus a **graph layer** (experimental): an LLM can build a domain graph
 (hallucinated or extracted from a corpus), the graph lives in a Kuzu graph
@@ -65,37 +71,37 @@ DB, and `scripts/graph_walk.py` renders pages from it.
 ## Quick start
 
 ```bash
-# compile a bundle (music = store/, novels use --case preserve)
-./.venv/bin/python scripts/build_store.py /tmp/loom-corpus                 # music
-./.venv/bin/python scripts/build_store.py bundles/austen/corpus \
-    --store-dir bundles/austen --case preserve                             # novel
+# compile a bundle (reads manifest.yaml automatically; CLI flags override)
+python3 scripts/build_store.py /tmp/loom-corpus --filter music          # music
+python3 scripts/build_store.py bundles/austen/corpus --store-dir bundles/austen
+python3 scripts/build_store.py bundles/melville/corpus --store-dir bundles/melville
 
-# generate pages (deterministic per seed; --raw disables the polish spice)
-./.venv/bin/python scripts/assemble.py --store bundles/austen/store.json --pages 3 --seed 7
-./.venv/bin/python scripts/assemble.py --store store/store.json --pages 10000 --seed 0 --out /tmp/pages
+# generate pages (per-page deterministic seeding; --no-align disables G3; --raw disables polish)
+python3 scripts/assemble.py --store bundles/austen/store.json --pages 3 --seed 7
+python3 scripts/assemble.py --store store/store.json --pages 10000 --seed 0 --out /tmp/pages
 
-# metrics (dup, pairwise similarity, coverage; PPL separately)
-./.venv/bin/python scripts/loom_metrics.py --pages-dir /tmp/pages --store store/store.json
-./.venv/bin/python scripts/ppl_eval.py --pages-dir /tmp/pages --samples 500 --tokens 500
+# metrics (dup, pairwise Jaccard, coverage, lead-body coherence; PPL separately)
+python3 scripts/loom_metrics.py --pages-dir /tmp/pages --store store/store.json
+python3 scripts/ppl_eval.py --pages-dir /tmp/pages --samples 500 --tokens 500
 
-# tests (29)
-./.venv/bin/python -m pytest scripts/ -q
+# tests (44)
+pytest scripts/ -q
 ```
 
 ## Scripts
 
 | Script | Role |
 |---|---|
-| `build_store.py` | compile a bundle → store.json (fragments, neighbor graph, casing; `--case`, `--filter`, `--store-dir`) |
-| `assemble.py` | seed-deterministic page assembly (slot-fill + neighbor stitching + polish) |
-| `spice.py` | polish: sentence capitals, terminators, paragraphs, proper-noun casing |
-| `loom_metrics.py` | dup%, pairwise Jaccard, coverage (`uniqueness/similarity/coverage`) |
+| `build_store.py` | compile a bundle (`manifest.yaml` + corpus + entities) → `store.json` |
+| `assemble.py` | per-page seed-deterministic assembly (slot-fill + G3 lead-aligned neighbor stitching + polish) |
+| `spice.py` | polish: sentence capitals, terminators, curly quotes, paragraphs, proper-noun casing |
+| `loom_metrics.py` | dup%, pairwise Jaccard, coverage, lead-body coherence |
 | `ppl_eval.py` | GPT-2-small perplexity over generated pages (slow, MPS) |
 | `domain_graph.py` | LLM-built domain graph (hallucinated) + graph-walk pages |
 | `domain_extract.py` | generic two-pass extraction: corpus → schema → graph (any OpenAI-compatible LLM) |
 | `graph_db_spike.py` | load a graph into Kuzu, run Cypher queries |
 | `graph_walk.py` | schema-flexible walker for any graph.json |
-| `test_*.py` | 29 unit tests (metrics, spice, extraction — no LLM needed) |
+| `test_*.py` | 44 unit & integration tests (metrics, spice, extraction, build hygiene, G3 alignment — no LLM needed) |
 
 ## Docs
 
@@ -108,6 +114,8 @@ DB, and `scripts/graph_walk.py` renders pages from it.
 | [`domain-graph.md`](docs/domain-graph.md) | LLM-built domain graphs + graph-walk assembly (G0 spike results) |
 | [`domain-extraction.md`](docs/domain-extraction.md) | generic corpus → graph extraction tool (live test results) |
 | [`local-graph-db.md`](docs/local-graph-db.md) | Kuzu embedded graph DB: architecture + spike numbers |
+| [`snake-pit-to-loom.md`](docs/snake-pit-to-loom.md) | **Overarching narrative**: the 5-act arc from Snake Pit n-grams to Loom component stores |
+| [`cross-eval-report.md`](docs/cross-eval-report.md) | Cross-engine benchmark: Snake Pit v3 vs. Loom v2 vs. Loom v3 (G3) on RAG retrieval + coherence |
 | [`plans/2026-08-11-loom-v1.md`](docs/plans/2026-08-11-loom-v1.md) | original V1 plan (spec + tasks + code) |
 
 ## Why

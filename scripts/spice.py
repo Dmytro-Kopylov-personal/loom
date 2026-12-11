@@ -11,10 +11,28 @@ that read like real prose:
 import re
 
 _SPACE_BEFORE_PUNCT = re.compile(r"\s+([,.;:!?])")
+_OPENERS = "\"'“‘(["
+_CLOSERS = "\"'”’)]"
 
 def title_case(s):
     """Proper-noun capitalization: 'the beatles' -> 'The Beatles'."""
     return " ".join(w.capitalize() for w in s.split())
+
+def _capitalize_leading(unit):
+    """Capitalize the first alphabetic character, skipping leading quotes/brackets."""
+    for i, ch in enumerate(unit):
+        if ch.isalpha():
+            return unit[:i] + ch.upper() + unit[i + 1:]
+        if ch not in _OPENERS:
+            break
+    return unit
+
+def _has_terminator(unit):
+    """Return True if unit ends with .!?, (ignoring trailing closing quotes/brackets)."""
+    i = len(unit) - 1
+    while i >= 0 and unit[i] in _CLOSERS:
+        i -= 1
+    return i >= 0 and unit[i] in ".!?,"
 
 def polish_piece(unit):
     """One sentence unit: strip, fix spacing, capitalize, guarantee terminator."""
@@ -22,9 +40,8 @@ def polish_piece(unit):
     if not unit:
         return ""
     unit = _SPACE_BEFORE_PUNCT.sub(r"\1", unit)
-    if unit[0].isalpha():
-        unit = unit[0].upper() + unit[1:]
-    if unit[-1] not in ".!?,":
+    unit = _capitalize_leading(unit)
+    if not _has_terminator(unit):
         unit += "."
     return unit
 

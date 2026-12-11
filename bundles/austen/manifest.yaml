@@ -1,0 +1,15 @@
+name: austen
+domain: literature
+version: "1.0.0"
+license: MIT
+corpus_source: Project Gutenberg — Pride and Prejudice (Jane Austen)
+corpus_license: Public Domain
+author: loom-house
+case: preserve
+strip_gutenberg: true
+proper_pools: [character, place]
+slots: [character, place]
+quality:
+  dup_max: 0.01
+  ppl_target: 100
+  coverage_min: 0.5

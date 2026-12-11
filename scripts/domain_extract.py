@@ -28,16 +28,19 @@ SCHEMA_DOC_CHARS = 1200   # per-doc truncation for schema discovery
 
 # ---------------------------------------------------------------- LLM client
 
-def chat(base_url, model, prompt, max_tokens=1500, timeout=240, attempts=3):
+def chat(base_url, model, prompt, max_tokens=1500, timeout=240, attempts=2):
     """LLM chat with retry — local models are flaky on JSON output."""
+    headers = {"Content-Type": "application/json"}
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
     last = None
     for i in range(attempts):
         try:
             body = json.dumps({"model": model,
                                "messages": [{"role": "user", "content": prompt}],
                                "temperature": 0.2, "max_tokens": max_tokens}).encode()
-            req = urllib.request.Request(base_url + "/chat/completions", body,
-                                         {"Content-Type": "application/json"})
+            req = urllib.request.Request(base_url + "/chat/completions", body, headers)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.load(r)["choices"][0]["message"]["content"]
         except Exception as e:
@@ -97,7 +100,7 @@ Example (for a cooking corpus, format ONLY):
                     {"rel": "uses", "from": "dish", "to": "ingredient"}]}"""
 
 def build_schema_prompt(docs):
-    sample = "\n\n".join(d[:SCHEMA_DOC_CHARS] for d in docs[:3])
+    sample = "\n\n".join(d[:SCHEMA_DOC_CHARS] for d in docs)
     return SCHEMA_PROMPT.replace("<<DOCS>>", sample)
 
 def discover_schema(base_url, model, docs, attempts=4):
@@ -202,7 +205,7 @@ def merge_graph(batches):
     reference entities by name (type-qualified); stub entities are created
     for relation endpoints missing from the entity list."""
     entities, ekeys = [], {}
-    relations = []
+    relations, seen_rels = [], set()
     for b in batches:
         for e in b.get("entities", []):
             name = normalize_name(e.get("name", ""))
@@ -218,7 +221,8 @@ def merge_graph(batches):
             if not frm or not to:
                 continue
             rk = (frm, str(r.get("rel", "")).lower(), to)
-            if rk not in relations:
+            if rk not in seen_rels:
+                seen_rels.add(rk)
                 relations.append(rk)
     # stub entities for dangling relation endpoints
     names_by_type = {}
@@ -242,13 +246,18 @@ def graph_to_loom(graph, schema=None):
     by_name_type = {}
     for n in nodes:
         by_name_type.setdefault(n["name"], {})[n["type"]] = n["id"]
+    rel_sigs = {}
+    if schema:
+        for r in schema.get("relation_types", []):
+            rel_sigs[r["rel"]] = (r.get("from"), r.get("to"))
     def resolve(name, want_type):
         ids = by_name_type.get(name, {})
         return ids.get(want_type) or next(iter(ids.values()), None)
     edges = []
     for e in graph["edges"]:
-        fid = resolve(e["from"], None)
-        tid = resolve(e["to"], None)
+        want_from, want_to = rel_sigs.get(e["rel"], (None, None))
+        fid = resolve(e["from"], want_from)
+        tid = resolve(e["to"], want_to)
         if fid and tid:
             edges.append({"from": fid, "rel": e["rel"], "to": tid})
     return {"nodes": nodes, "edges": edges}
@@ -303,12 +312,33 @@ def _extract_with_retry(args, schema, docs, texts, group, depth=0):
 
 def run_offline(responses_path):
     batches = []
-    for line in open(responses_path, encoding="utf-8"):
-        line = line.strip()
-        if not line:
-            continue
-        batches.append(parse_json_block(line))
+    with open(responses_path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            batches.append(parse_json_block(line))
     return batches
+
+def load_resume_state(resume_path):
+    """Load previously extracted batches and processed doc-group keys from work.jsonl."""
+    batches, seen = [], set()
+    if not resume_path or not os.path.exists(resume_path):
+        return batches, seen
+    with open(resume_path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            key = tuple(rec.get("_docs", []))
+            if key:
+                seen.add(key)
+            batches.append({
+                "entities": rec.get("entities", []),
+                "relations": rec.get("relations", []),
+            })
+    return batches, seen
 
 # ---------------------------------------------------------------- main
 
@@ -336,61 +366,71 @@ def main():
         batches = run_offline(args.offline)
         graph = merge_graph(batches)
         loom = graph_to_loom(graph)
-        json.dump(loom, open(args.out, "w"), indent=1)
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(loom, fh, indent=1)
         print(f"offline replay: {len(graph['entities'])} entities, {len(loom['edges'])} edges -> {args.out}")
         return
 
     docs = sorted(os.path.join(args.corpus, f) for f in os.listdir(args.corpus) if f.endswith(".txt"))
     if args.filter:
         kws = [k for k in args.filter.split(",") if k]
-        docs = [d for d in docs
-                if any(k in open(d, encoding="utf-8", errors="ignore").read().lower() for k in kws)]
+        filtered = []
+        for d in docs:
+            with open(d, encoding="utf-8", errors="ignore") as fh:
+                low = fh.read().lower()
+            if any(k in low for k in kws):
+                filtered.append(d)
+        docs = filtered
         print(f"filter kept {len(docs)} docs")
-    if args.limit:
-        docs = docs[: args.limit]
     rng = random.Random(args.seed)
     rng.shuffle(docs)
+    if args.limit:
+        docs = docs[: args.limit]
     print(f"corpus: {len(docs)} docs")
 
     if args.schema == "auto":
         sample = docs[: args.sample_docs]
         print(f"schema discovery on {len(sample)} docs ...", flush=True)
-        schema = discover_schema(args.base_url, args.model,
-                                 [open(d, encoding="utf-8", errors="ignore").read() for d in sample])
+        sample_texts = []
+        for d in sample:
+            with open(d, encoding="utf-8", errors="ignore") as fh:
+                sample_texts.append(fh.read())
+        schema = discover_schema(args.base_url, args.model, sample_texts)
         print("schema:", json.dumps(schema))
         if args.schema_out:
-            json.dump(schema, open(args.schema_out, "w"), indent=1)
+            with open(args.schema_out, "w", encoding="utf-8") as fh:
+                json.dump(schema, fh, indent=1)
     else:
-        schema = json.load(open(args.schema))
+        with open(args.schema, encoding="utf-8") as fh:
+            schema = json.load(fh)
         print("schema (fixed):", json.dumps(schema))
 
     if args.dry_run:
-        print("dry-run: extraction would call", len(docs) // args.batch + 1, "batches")
+        n_batches = (len(docs) + args.batch - 1) // args.batch
+        print("dry-run: extraction would call", n_batches, "batches")
         return
 
-    texts = [open(d, encoding="utf-8", errors="ignore").read() for d in docs]
-    batches, seen = [], set()
-    if args.resume and os.path.exists(args.resume):
-        for line in open(args.resume, encoding="utf-8"):
-            line = line.strip()
-            if line:
-                seen.add(json.loads(line).get("_docs", []))
-    wf = open(args.resume or "/dev/null", "a", encoding="utf-8")
-    for i in range(0, len(docs), args.batch):
-        group = docs[i:i + args.batch]
-        gkey = tuple(group)
-        if gkey in seen:
-            print(f"skip batch {i // args.batch} (resumed)", flush=True)
-            continue
-        res = _extract_with_retry(args, schema, docs, texts, group)
-        if res is None:
-            print(f"batch {i // args.batch}: FAILED after retries — skipped", file=sys.stderr)
-            continue
-        batches.append(res)
-        if args.resume:
-            wf.write(json.dumps({"_docs": list(gkey), **res}) + "\n")
-            wf.flush()
-        print(f"batch {i // args.batch}: +{len(res['entities'])} entities, +{len(res['relations'])} relations", flush=True)
+    texts = []
+    for d in docs:
+        with open(d, encoding="utf-8", errors="ignore") as fh:
+            texts.append(fh.read())
+    batches, seen = load_resume_state(args.resume)
+    with open(args.resume or os.devnull, "a", encoding="utf-8") as wf:
+        for i in range(0, len(docs), args.batch):
+            group = docs[i:i + args.batch]
+            gkey = tuple(group)
+            if gkey in seen:
+                print(f"skip batch {i // args.batch} (resumed)", flush=True)
+                continue
+            res = _extract_with_retry(args, schema, docs, texts, group)
+            if res is None:
+                print(f"batch {i // args.batch}: FAILED after retries — skipped", file=sys.stderr)
+                continue
+            batches.append(res)
+            if args.resume:
+                wf.write(json.dumps({"_docs": list(gkey), **res}) + "\n")
+                wf.flush()
+            print(f"batch {i // args.batch}: +{len(res['entities'])} entities, +{len(res['relations'])} relations", flush=True)
 
     graph = merge_graph(batches)
     loom = graph_to_loom(graph, schema)
